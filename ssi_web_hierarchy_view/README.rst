@@ -392,6 +392,11 @@ of its relation field, like core reports the sub-view of an x2many field:
 ``fields`` of the level, and the same again one level deeper for a nested
 level.
 
+The browser reads that sub-view from the fields of the view
+(``fields_view_get``), **not** from the ``fields_get`` of the model, which
+the Odoo 14 data manager puts in ``viewInfo.fields`` and which carries no
+``views`` key. Reading the latter draws no child layer at all.
+
 Example
 -------
 
