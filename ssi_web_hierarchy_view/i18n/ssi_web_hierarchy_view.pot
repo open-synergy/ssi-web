@@ -119,6 +119,17 @@ msgid ""
 "\n"
 "Context: Validate hierarchy view architecture\n"
 "Database ID: %s\n"
+"Problem: %s\n"
+"Solution: %s\n"
+msgstr ""
+
+#. module: ssi_web_hierarchy_view
+#: code:addons/ssi_web_hierarchy_view/models/ir_ui_view.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Validate hierarchy view architecture\n"
+"Database ID: %s\n"
 "Problem: Attribute child_field %s is not a one2many or many2many field of model %s\n"
 "Solution: Set child_field to a one2many or many2many field pointing to %s\n"
 msgstr ""
