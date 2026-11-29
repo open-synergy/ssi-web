@@ -4,6 +4,7 @@
 
 from unittest import mock
 
+from lxml import etree
 from odoo_yaml_test import YamlTransactionCase
 
 from odoo.exceptions import UserError
@@ -962,3 +963,193 @@ class TestSsiWebHierarchyView(YamlTransactionCase):
                 )
         self.assertIn("x_no_such_currency", str(error.exception))
         self.assertIn("does not exist", str(error.exception))
+
+    def test_level_sub_view_is_reported_on_the_relation_field(self):
+        """Assert a level is reported as the sub-view of its relation field.
+
+        The browser reads the ids of the children together with the
+        record, so the relation field has to be reported, and the sub-view
+        carries the fields of the model of the level, not those of the
+        root. The level itself leaves the arch of the tree.
+
+        Pure Python — trigger P1 (L-01: what is under test is the dict
+        ``fields_view_get`` returns, and L-02 only lets an assert reach a
+        field of a record, never a returned dict).
+        """
+        view = self._create_hierarchy_view(
+            "SSIWHV Level Reported",
+            """
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level
+                    model="res.partner.bank"
+                    relation_field="bank_ids"
+                    string="Bank accounts"
+                >
+                    <field name="acc_number" />
+                </level>
+            </hierarchy>
+            """,
+        )
+        result = self.env["res.partner"].fields_view_get(
+            view_id=view.id, view_type="hierarchy"
+        )
+        self.assertNotIn("<level", result["arch"])
+        self.assertIn("bank_ids", result["fields"])
+        self.assertEqual(result["fields"]["bank_ids"]["relation"], "res.partner.bank")
+        sub_view = result["fields"]["bank_ids"]["views"]["hierarchy"]
+        self.assertIn("acc_number", sub_view["fields"])
+        self.assertNotIn("parent_id", sub_view["fields"])
+        self.assertIn('model="res.partner.bank"', sub_view["arch"])
+        self.assertIn('string="Bank accounts"', sub_view["arch"])
+
+    def test_nested_level_is_reported_one_level_deeper(self):
+        """Assert a nested level lands under the relation field of its level.
+
+        The sub-view of the first level is built the way the root is, so
+        the relation field of the nested level has to be reported there,
+        with its own sub-view, and not on the root.
+
+        Pure Python — trigger P1 (L-01: what is under test is the dict
+        ``fields_view_get`` returns, and L-02 only lets an assert reach a
+        field of a record, never a returned dict).
+        """
+        view = self._create_hierarchy_view(
+            "SSIWHV Nested Level Reported",
+            """
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.users" relation_field="user_ids">
+                    <field name="name" />
+                    <level model="res.groups" relation_field="groups_id">
+                        <field name="name" />
+                    </level>
+                </level>
+            </hierarchy>
+            """,
+        )
+        result = self.env["res.partner"].fields_view_get(
+            view_id=view.id, view_type="hierarchy"
+        )
+        self.assertNotIn("groups_id", result["fields"])
+        users = result["fields"]["user_ids"]["views"]["hierarchy"]
+        self.assertNotIn("<level", users["arch"])
+        self.assertIn("groups_id", users["fields"])
+        groups = users["fields"]["groups_id"]["views"]["hierarchy"]
+        self.assertIn("name", groups["fields"])
+        self.assertIn('model="res.groups"', groups["arch"])
+
+    def test_level_field_that_is_also_a_column_keeps_its_sub_view(self):
+        """Assert a column naming the relation field leaves the level alone.
+
+        Core registers a ``<field>`` with an empty ``views`` dict, which
+        would wipe the sub-view of a level registered before it. The level
+        is processed behind the columns, so it must win whatever the order
+        of the arch.
+
+        Pure Python — trigger P1 (L-01: what is under test is the dict
+        ``fields_view_get`` returns, and L-02 only lets an assert reach a
+        field of a record, never a returned dict).
+        """
+        view = self._create_hierarchy_view(
+            "SSIWHV Level Relation Is Column",
+            """
+            <hierarchy parent_field="parent_id">
+                <level model="res.partner.bank" relation_field="bank_ids">
+                    <field name="acc_number" />
+                </level>
+                <field name="name" />
+                <field name="bank_ids" />
+            </hierarchy>
+            """,
+        )
+        result = self.env["res.partner"].fields_view_get(
+            view_id=view.id, view_type="hierarchy"
+        )
+        sub_view = result["fields"]["bank_ids"]["views"]["hierarchy"]
+        self.assertIn("acc_number", sub_view["fields"])
+
+    def test_unreadable_level_is_dropped_from_the_arch(self):
+        """Assert a level the user may not read is not sent to that user.
+
+        A portal user has no read access to ``res.partner.bank``: the
+        level, with every level nested in it, must leave neither the arch
+        nor the fields the browser is told about, while an administrator
+        still gets it.
+
+        Pure Python — trigger P1 (L-01: what is under test is the dict
+        ``fields_view_get`` returns, and L-02 only lets an assert reach a
+        field of a record, never a returned dict).
+        """
+        view = self._create_hierarchy_view(
+            "SSIWHV Level Unreadable",
+            """
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.partner.bank" relation_field="bank_ids">
+                    <field name="acc_number" />
+                </level>
+            </hierarchy>
+            """,
+        )
+        portal_user = self.env["res.users"].create(
+            {
+                "name": "SSIWHV Portal User",
+                "login": "ssiwhv_portal_user",
+                "groups_id": [(6, 0, [self.env.ref("base.group_portal").id])],
+            }
+        )
+        partner_model = self.env["res.partner"]
+        result = partner_model.with_user(portal_user).fields_view_get(
+            view_id=view.id, view_type="hierarchy"
+        )
+        self.assertNotIn("<level", result["arch"])
+        self.assertNotIn("bank_ids", result["fields"])
+        self.assertIn("name", result["fields"])
+        admin_result = partner_model.fields_view_get(
+            view_id=view.id, view_type="hierarchy"
+        )
+        self.assertIn("bank_ids", admin_result["fields"])
+
+    def test_view_without_level_is_reported_as_before(self):
+        """Assert an arch without any level is reported exactly as before.
+
+        The feature is additive: no field of the result may carry a
+        ``hierarchy`` sub-view, the arch keeps its columns and attributes,
+        and the fields reported are still the columns plus the two
+        attributes naming a field.
+
+        Pure Python — trigger P1 (L-01: what is under test is the dict
+        ``fields_view_get`` returns, and L-02 only lets an assert reach a
+        field of a record, never a returned dict).
+        """
+        view = self._create_hierarchy_view(
+            "SSIWHV Without Level",
+            """
+            <hierarchy
+                parent_field="parent_id"
+                child_field="child_ids"
+                default_expand="1"
+                limit="500"
+            >
+                <field name="name" />
+                <field name="email" />
+            </hierarchy>
+            """,
+        )
+        result = self.env["res.partner"].fields_view_get(
+            view_id=view.id, view_type="hierarchy"
+        )
+        self.assertEqual(
+            sorted(result["fields"]),
+            ["child_ids", "email", "name", "parent_id"],
+        )
+        for field in result["fields"].values():
+            self.assertNotIn("hierarchy", field.get("views", {}))
+        root = etree.fromstring(result["arch"])
+        self.assertEqual(root.tag, "hierarchy")
+        self.assertEqual(root.get("parent_field"), "parent_id")
+        self.assertEqual(root.get("child_field"), "child_ids")
+        self.assertEqual(root.get("default_expand"), "1")
+        self.assertEqual(root.get("limit"), "500")
+        self.assertEqual([child.get("name") for child in root], ["name", "email"])

@@ -2,8 +2,12 @@
 # Copyright 2026 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from lxml import etree
+
 from odoo import _, fields, models
 from odoo.tools.view_validation import get_variable_names
+
+from odoo.addons.base.models.ir_ui_view import NameManager
 
 from .base import HIERARCHY_AGGREGATABLE_TYPES
 
@@ -23,6 +27,17 @@ FIELD_ATTRIBUTES = [
 
 # Prefix of the row decoration attributes, the same one a list view uses.
 DECORATION_PREFIX = "decoration-"
+
+# Tag of a child layer: the records of ANOTHER model hanging under the
+# rows of the layer above, through one x2many field of that layer.
+LEVEL_TAG = "level"
+
+# Field types a ``relation_field`` may have: the ones holding several
+# records of the child layer for a single record of the layer above.
+LEVEL_RELATION_TYPES = [
+    "one2many",
+    "many2many",
+]
 
 # Decoration suffixes the hierarchy tag accepts, exactly the ones
 # ssi_web_gantt accepts. The order is the order the row classes are applied
@@ -83,7 +98,194 @@ class IrUiView(models.Model):
             self._validate_hierarchy_decorations(node)
             self._validate_hierarchy_aggregates(node, name_manager.Model)
 
+        self._prepare_hierarchy_levels(node, name_manager)
+
         node_info["editable"] = False
+
+    def _prepare_hierarchy_levels(self, node, name_manager):
+        """Get the ``<level>`` children of the tag ready to be processed.
+
+        The number of columns of the tree is remembered on the name
+        manager, since a level may not declare more fields than the tree
+        has columns and a level is processed long after the arch of the
+        tree was last looked at. It is also what tells a ``<level>`` of a
+        hierarchy tag from any other tag of that name, which is left
+        alone.
+
+        Every ``<level>`` is moved behind the ``<field>`` children, so
+        that it is processed last. A level registers its relation field
+        on the name manager together with the sub-view it carries, and a
+        ``<field>`` naming that very same field would otherwise register
+        it afterwards, wiping the sub-view with an empty one.
+
+        :param node: the ``<hierarchy>`` arch element
+        :param name_manager: the view's ``NameManager``
+        """
+        columns = [
+            child for child in node if child.tag == "field" and child.get("name")
+        ]
+        # A tree without any column still shows one: display_name.
+        name_manager.hierarchy_columns = max(1, len(columns))
+        for child in [item for item in node if item.tag == LEVEL_TAG]:
+            node.append(child)
+
+    def _postprocess_tag_level(self, node, name_manager, node_info):
+        """Process a ``<level>`` and hand its sub-view to the layer above.
+
+        The level is taken out of the arch of the layer above and its
+        content processed against the model of the level, with a name
+        manager of its own. The result is reported the way core reports
+        the sub-view of an x2many field: under the ``views`` key of the
+        relation field, here ``views["hierarchy"]``, so that a nested
+        level lands under the relation field of the level it hangs in.
+
+        At save time the level is validated. At read time a level that
+        the user may not read is dropped together with everything it
+        holds, so its arch never reaches that user.
+
+        :param node: the ``<level>`` arch element
+        :param name_manager: ``NameManager`` of the layer above
+        :param node_info: postprocessing info for this node
+        """
+        parent = node.getparent()
+        columns = getattr(name_manager, "hierarchy_columns", None)
+        if parent is None or columns is None:
+            # Not a level of a hierarchy tag, nothing to do with it.
+            return
+        # The content is processed below, against the model of the level.
+        node_info["children"] = []
+
+        if name_manager.validate:
+            self._validate_hierarchy_level(node, name_manager, columns)
+        elif not self._hierarchy_level_is_readable(node, name_manager):
+            parent.remove(node)
+            return
+
+        sub_manager = NameManager(name_manager.validate, self.env[node.get("model")])
+        sub_manager.hierarchy_columns = columns
+        parent.remove(node)
+        # The nested levels go last, for the very reason given in
+        # _prepare_hierarchy_levels.
+        for child in sorted(list(node), key=lambda item: item.tag == LEVEL_TAG):
+            self.postprocess(child, ["hierarchy", LEVEL_TAG], False, sub_manager)
+        sub_manager.check_view_fields(self)
+        sub_manager.update_view_fields()
+        name_manager.must_have_fields(sub_manager.mandatory_parent_fields)
+        self._register_hierarchy_level(node, name_manager, sub_manager)
+
+    def _register_hierarchy_level(self, node, name_manager, sub_manager):
+        """Report the sub-view of a level on its relation field.
+
+        Registering the relation field on the name manager of the layer
+        above is also what makes ``fields_view_get`` report it, so the
+        browser reads the ids of the children together with the record
+        and knows whether a row has children without any further query.
+
+        :param node: the ``<level>`` arch element, already processed
+        :param name_manager: ``NameManager`` of the layer above
+        :param sub_manager: ``NameManager`` of the level itself
+        """
+        relation_field = node.get("relation_field")
+        known = name_manager.available_fields.get(relation_field, {})
+        views = dict(known.get("views") or {})
+        views["hierarchy"] = {
+            "arch": etree.tostring(node, encoding="unicode").replace("\t", ""),
+            "fields": sub_manager.available_fields,
+        }
+        name_manager.has_field(relation_field, {"views": views})
+
+    def _hierarchy_level_problem(self, node, name_manager):
+        """Tell what is wrong with the ``model``/``relation_field`` of a level.
+
+        :param node: the ``<level>`` arch element
+        :param name_manager: ``NameManager`` of the layer above
+        :return: the problem as a sentence, empty when the level names an
+            existing model and an x2many field of the layer above that
+            points at it
+        """
+        model_name = node.get("model")
+        if not model_name or model_name not in self.env:
+            return "Attribute model %s of the level tag is not a model" % model_name
+        relation_field = node.get("relation_field")
+        field = name_manager.Model._fields.get(relation_field)
+        if field is None:
+            return "Attribute relation_field %s does not exist on model %s" % (
+                relation_field,
+                name_manager.Model._name,
+            )
+        if field.type not in LEVEL_RELATION_TYPES or field.comodel_name != model_name:
+            return (
+                "Attribute relation_field %s is not a one2many or many2many "
+                "field of model %s pointing to %s"
+            ) % (relation_field, name_manager.Model._name, model_name)
+        return ""
+
+    def _hierarchy_level_is_readable(self, node, name_manager):
+        """Tell whether a level is well formed and readable by the user.
+
+        :param node: the ``<level>`` arch element
+        :param name_manager: ``NameManager`` of the layer above
+        :return: ``False`` for a level that is malformed or whose model
+            the current user has no read access to
+        """
+        if self._hierarchy_level_problem(node, name_manager):
+            return False
+        Model = self.env[node.get("model")].sudo(False)
+        return Model.check_access_rights("read", raise_exception=False)
+
+    def _validate_hierarchy_level(self, node, name_manager, columns):
+        """Validate a ``<level>`` when the view is saved.
+
+        The ``<field>`` children are validated against the model of the
+        level by the name manager of that level, not here.
+
+        :param node: the ``<level>`` arch element
+        :param name_manager: ``NameManager`` of the layer above
+        :param columns: number of columns of the tree
+        """
+        problem = self._hierarchy_level_problem(node, name_manager)
+        if problem:
+            self._raise_hierarchy_level_error(
+                problem,
+                "Set model to an existing model and relation_field to a "
+                "one2many or many2many field of the layer above pointing to it",
+            )
+
+        for child in [node] + [item for item in node if item.tag == "field"]:
+            for attribute in child.keys():
+                if attribute == AGGREGATE_ATTRIBUTE or attribute.startswith(
+                    DECORATION_PREFIX
+                ):
+                    self._raise_hierarchy_level_error(
+                        "Attribute %s is not supported inside a level" % attribute,
+                        "Remove %s from the level of model %s"
+                        % (attribute, node.get("model")),
+                    )
+
+        count = len([item for item in node if item.tag == "field"])
+        if count > columns:
+            self._raise_hierarchy_level_error(
+                "Level of model %s declares more fields (%s) than the "
+                "hierarchy tag has columns (%s)" % (node.get("model"), count, columns),
+                "Declare at most %s fields in the level, one per column" % columns,
+            )
+
+    def _raise_hierarchy_level_error(self, problem, solution):
+        """Reject a ``<level>`` that cannot be shown.
+
+        :param problem: what is wrong, as a sentence
+        :param solution: how to fix it, as a sentence
+        """
+        error_message = _(
+            """
+Context: Validate hierarchy view architecture
+Database ID: %s
+Problem: %s
+Solution: %s
+"""
+            % (self.id, problem, solution)
+        )
+        self.handle_view_error(error_message)
 
     def _hierarchy_aggregates(self, node):
         """Return the columns of the hierarchy tag asking for a total.

@@ -110,6 +110,10 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
             this.childField = params.childField;
             this.parentField = params.parentField;
             this.aggregateFieldNames = params.aggregateFieldNames || [];
+            // Child layers of other models hanging under the rows of the
+            // tree, each one {relationField, model, label, columns,
+            // fields, fieldNames, levels} (levels being the nested ones).
+            this.levels = params.levels || [];
             // Only a tree holding a monetary total needs the currencies:
             // asking for them on an integer/float only tree would widen
             // every answer for a list that is always empty.
@@ -296,9 +300,9 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
                     this._buildSearchTree(records, result.matches);
                     // The whole result tree is already in memory here, so
                     // one single call covers every level of it at once.
-                    return this._fetchAggregates(Object.keys(this.rows)).then(() =>
-                        this._computeTotals()
-                    );
+                    return this._fetchAggregates(Object.keys(this.rows))
+                        .then(() => this._computeTotals())
+                        .then(() => this._loadSearchLevels());
                 });
             });
         },
@@ -336,7 +340,7 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
                 const row = this.rows[key];
                 const children = childrenOf[record.id] || [];
                 row.isMatch = matched.has(record.id);
-                row.hasChildren = children.length > 0;
+                row.hasChildren = children.length > 0 || this._hasLevelChildren(row);
                 row.isLoaded = true;
                 row.isOpen = children.length > 0;
                 row.childKeys = children.map((child) =>
@@ -357,7 +361,7 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
          * @returns {Promise}
          */
         _openNode: function (row) {
-            if (row.isLoaded) {
+            if (row.isLoaded && row.levelsLoaded) {
                 row.isOpen = true;
                 return Promise.resolve();
             }
@@ -365,9 +369,27 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
                 this.limitReached = true;
                 return Promise.resolve();
             }
-            return this._fetchChildren(row).then(() => {
+            return this._ensureChildren(row).then(() => {
                 row.isOpen = true;
             });
+        },
+
+        /**
+         * Loads whatever a row still lacks: the children of its own model
+         * first, then the rows of the child layers, so that both kinds
+         * end up in ``childKeys`` in that order.
+         *
+         * @private
+         * @param {Object} row
+         * @returns {Promise}
+         */
+        _ensureChildren: function (row) {
+            const sameModel = row.isLoaded
+                ? Promise.resolve()
+                : this._fetchChildren(row);
+            return sameModel.then(() =>
+                row.levelsLoaded ? undefined : this._fetchLevelChildren(row)
+            );
         },
 
         /**
@@ -424,26 +446,40 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
         /**
          * Registers one record as a row of the tree and returns its key.
          *
+         * A row of a child layer (``spec`` given) is keyed
+         * "<model>,<id>"; a row of the model of the view keeps the key
+         * built from the path of its ancestors.
+         *
          * @private
          * @param {Object} record
          * @param {String|Boolean} parentKey
-         * @param {Number} level
+         * @param {Number} level the depth of the row in the tree
+         * @param {Object} [spec] the child layer the record belongs to,
+         *      left out for a record of the model of the view
          * @returns {String}
          */
-        _registerRow: function (record, parentKey, level) {
-            const key = (parentKey || "root") + "/" + record.id;
+        _registerRow: function (record, parentKey, level, spec) {
+            const key = spec
+                ? this._levelRowKey(spec, record.id)
+                : (parentKey || "root") + "/" + record.id;
             this.rows[key] = {
                 key: key,
                 id: record.id,
                 parentKey: parentKey,
                 level: level,
                 data: record,
-                hasChildren: this.childField
-                    ? toIds(record[this.childField]).length > 0
-                    : false,
+                // The model the record belongs to, and the child layer it
+                // was loaded for: null on a record of the model of the view.
+                model: spec ? spec.model : this.modelName,
+                spec: spec || null,
+                hasChildren: false,
                 isOpen: false,
-                isLoaded: false,
-                childKeys: null,
+                // A row of a child layer has no children of its own model.
+                isLoaded: Boolean(spec),
+                // Whether the rows of the child layers hanging under this
+                // one were fetched; trivially so when there are none.
+                levelsLoaded: true,
+                childKeys: spec ? [] : null,
                 // Only meaningful in search mode, where a row is either a
                 // match or one of the ancestors dragged along with it.
                 isMatch: false,
@@ -453,7 +489,125 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
                 // answered, and for good when no column asks for a total.
                 aggregates: false,
             };
+            const row = this.rows[key];
+            row.hasChildren =
+                Boolean(
+                    !spec && this.childField && toIds(record[this.childField]).length
+                ) || this._hasLevelChildren(row);
+            row.levelsLoaded = !this._hasLevelChildren(row);
             return key;
+        },
+
+        /**
+         * @private
+         * @param {Object} spec the child layer
+         * @param {Number} id the id of the record
+         * @returns {String} the key of a row of that layer: "<model>,<id>",
+         *      made unique with a suffix when the very same record already
+         *      hangs elsewhere in the tree (a many2many shared by parents)
+         */
+        _levelRowKey: function (spec, id) {
+            const base = spec.model + "," + id;
+            let key = base;
+            let suffix = 1;
+            while (this.rows[key]) {
+                suffix += 1;
+                key = base + "#" + suffix;
+            }
+            return key;
+        },
+
+        /**
+         * @private
+         * @param {Object} row
+         * @returns {Array} the child layers hanging under that row: the
+         *      nested ones of its own layer, those of the view for a row of
+         *      the model of the view
+         */
+        _levelSpecsOf: function (row) {
+            return row.spec ? row.spec.levels : this.levels;
+        },
+
+        /**
+         * @private
+         * @param {Object} row
+         * @returns {Boolean} whether at least one child layer holds a
+         *      record for that row, known from the ids the row was read
+         *      with and so without any query
+         */
+        _hasLevelChildren: function (row) {
+            return this._levelSpecsOf(row).some(
+                (spec) => toIds(row.data[spec.relationField]).length > 0
+            );
+        },
+
+        /**
+         * Reads the rows of every child layer of a row, one ``read`` per
+         * layer, and appends them behind the children of its own model.
+         * The ids come in the order of the x2many field, which is the
+         * ``_order`` of the model of the layer.
+         *
+         * @private
+         * @param {Object} row
+         * @returns {Promise}
+         */
+        _fetchLevelChildren: function (row) {
+            row.levelsLoaded = true;
+            const specs = this._levelSpecsOf(row).filter(
+                (spec) => toIds(row.data[spec.relationField]).length
+            );
+            if (!specs.length) {
+                return Promise.resolve();
+            }
+            return Promise.all(
+                specs.map((spec) => {
+                    const ids = toIds(row.data[spec.relationField]);
+                    return this._rpc({
+                        model: spec.model,
+                        method: "read",
+                        args: [ids, spec.fieldNames],
+                        context: this.context,
+                    }).then((records) => {
+                        const byId = {};
+                        records.forEach((record) => {
+                            byId[record.id] = record;
+                        });
+                        return {spec: spec, ids: ids, byId: byId};
+                    });
+                })
+            ).then((results) => {
+                row.childKeys = row.childKeys || [];
+                for (const result of results) {
+                    // `read` does not guarantee the order of `ids` is kept.
+                    result.ids
+                        .filter((id) => result.byId[id])
+                        .forEach((id) => {
+                            row.childKeys.push(
+                                this._registerRow(
+                                    result.byId[id],
+                                    row.key,
+                                    row.level + 1,
+                                    result.spec
+                                )
+                            );
+                        });
+                }
+            });
+        },
+
+        /**
+         * In search mode the rows holding same-model children are already
+         * open, so the rows of their child layers are loaded right away:
+         * they would otherwise only show up after closing and reopening.
+         *
+         * @private
+         * @returns {Promise}
+         */
+        _loadSearchLevels: function () {
+            const rows = Object.keys(this.rows)
+                .map((key) => this.rows[key])
+                .filter((row) => row.isOpen && !row.levelsLoaded);
+            return Promise.all(rows.map((row) => this._fetchLevelChildren(row)));
         },
 
         /**
@@ -491,7 +645,9 @@ odoo.define("ssi_web_hierarchy_view.HierarchyModel", function (require) {
                     withChildren.add(Array.isArray(value) ? value[0] : value);
                 }
                 for (const key of rowKeys) {
-                    this.rows[key].hasChildren = withChildren.has(this.rows[key].id);
+                    const row = this.rows[key];
+                    row.hasChildren =
+                        withChildren.has(row.id) || this._hasLevelChildren(row);
                 }
             });
         },

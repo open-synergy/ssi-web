@@ -49,6 +49,10 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
         return value || false;
     }
 
+    // Class of a row of a child layer, the records of another model that
+    // hang under the rows of the model of the view.
+    const LEVEL_ROW_CLASS = "o_hierarchy_level_row";
+
     // Row decorations, in the order their classes are applied: a decoration
     // listed later wins over an earlier one whenever several of them light
     // up on the same row. The stylesheet declares them in this very order.
@@ -237,6 +241,11 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
          * @returns {String} the extra classes of the row element
          */
         rowClass: function (row) {
+            if (row.spec) {
+                // Neither a decoration nor a search match: both are about
+                // the model of the view, not about this row's model.
+                return LEVEL_ROW_CLASS;
+            }
             const classes = [];
             if (this.state.searchMode) {
                 classes.push(row.isMatch ? "o_hierarchy_match" : "o_hierarchy_context");
@@ -285,6 +294,25 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
                 }
             }
             return context;
+        },
+
+        /**
+         * @param {Object} row
+         * @returns {String|undefined} the model of a row of a child
+         *      layer, ``undefined`` on a row of the model of the view so
+         *      that QWeb leaves the attribute out
+         */
+        rowResModel: function (row) {
+            return row.spec ? row.spec.model : undefined;
+        },
+
+        /**
+         * @param {Object} row
+         * @returns {String|undefined} the ``string`` of the ``<level>`` a
+         *      row belongs to, shown as the tooltip of its label
+         */
+        levelTitle: function (row) {
+            return (row.spec && row.spec.label) || undefined;
         },
 
         /**
@@ -365,6 +393,9 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
          * @returns {String}
          */
         mainLabel: function (row) {
+            if (row.spec) {
+                return this._formatLevelCell(row, 0);
+            }
             if (this.columns.length) {
                 return this.formatCell(row, this.columns[0]);
             }
@@ -380,9 +411,15 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
          *
          * @param {Object} row
          * @param {Object} column
+         * @param {Number} [position] the position of the column in the
+         *      tree, needed by a row of a child layer whose columns are
+         *      mapped to those of the tree by position
          * @returns {String}
          */
-        formatCell: function (row, column) {
+        formatCell: function (row, column, position) {
+            if (row.spec) {
+                return this._formatLevelCell(row, position);
+            }
             const field = this.fields[column.name];
             if (!field) {
                 return "";
@@ -396,6 +433,30 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
                 row.data,
                 this._cellCurrencyId(row, column)
             );
+        },
+
+        /**
+         * Formats one cell of a row of a child layer. Its columns are
+         * mapped by position to those of the tree, the header being the
+         * tree's own: a level declaring fewer fields leaves the cells
+         * behind its last field empty. Without any field at all the
+         * first cell shows the display name of the record.
+         *
+         * @private
+         * @param {Object} row
+         * @param {Number} position the position of the column in the tree
+         * @returns {String}
+         */
+        _formatLevelCell: function (row, position) {
+            const column = row.spec.columns[position];
+            if (!column) {
+                return position === 0 ? row.data.display_name || "" : "";
+            }
+            const field = row.spec.fields[column.name];
+            if (!field) {
+                return "";
+            }
+            return this._formatValue(row.data[column.name], field, row.data, false);
         },
 
         /**
@@ -796,7 +857,10 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
             const key = $(event.currentTarget).data("key");
             const row = this.state.rows[key];
             if (row) {
-                this.trigger_up("hierarchy_open_record", {id: row.id});
+                this.trigger_up("hierarchy_open_record", {
+                    id: row.id,
+                    model: row.model,
+                });
             }
         },
 
@@ -833,7 +897,10 @@ odoo.define("ssi_web_hierarchy_view.HierarchyRenderer", function (require) {
                     this._keyboardCollapse(row);
                     break;
                 case KEY_ENTER:
-                    this.trigger_up("hierarchy_open_record", {id: row.id});
+                    this.trigger_up("hierarchy_open_record", {
+                        id: row.id,
+                        model: row.model,
+                    });
                     break;
                 case KEY_HOME:
                     this._focusIndex(0);

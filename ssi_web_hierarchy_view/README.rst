@@ -314,6 +314,84 @@ rather than looping forever.
    parent chain, and can still be expanded downwards. Add ``parent_field``
    next to ``child_field`` to get hierarchical search.
 
+Child levels of another model
+-----------------------------
+
+``parent_field``/``child_field`` only ever reach records of the **same**
+model. To hang the records of **another** model under a row, declare one
+``<level>`` per child layer inside the ``hierarchy`` tag::
+
+    <level model="MODEL" relation_field="FIELD" string="LABEL">
+        <field name="..." />
+    </level>
+
++--------------------+----------+-----------------------------------------------+
+| Attribute          | Required | Meaning                                       |
++====================+==========+===============================================+
+| ``model``          | yes      | the model of the records of the child layer   |
++--------------------+----------+-----------------------------------------------+
+| ``relation_field`` | yes      | ``one2many``/``many2many`` field **of the     |
+|                    |          | layer above** (the model of the view for a    |
+|                    |          | ``<level>`` right under ``<hierarchy>``)      |
+|                    |          | whose comodel is ``model``                    |
++--------------------+----------+-----------------------------------------------+
+| ``string``         | no       | label of the layer, shown as the tooltip of   |
+|                    |          | the first cell of its rows                    |
++--------------------+----------+-----------------------------------------------+
+
+A ``<level>`` holds ``<field>`` children, named after fields of ``model``,
+and may hold further ``<level>`` tags, nested without any depth limit.
+This draws a real tree out of several different models in one single
+view, e.g. objective, then outcome, then KPI::
+
+    <hierarchy parent_field="parent_id" child_field="child_ids">
+        <field name="name" />
+        <level model="strategy_outcome" relation_field="outcome_ids">
+            <field name="name" />
+            <level model="strategy_kpi" relation_field="kpi_ids">
+                <field name="name" />
+            </level>
+        </level>
+    </hierarchy>
+
+When a node is opened, the children of the **same model** are shown first,
+then the records of each child layer, in the ``_order`` of the model of
+that layer. The records of a child layer are read lazily, by id, when their
+parent is opened; the parent already knows whether it has any, since
+``relation_field`` is fetched together with it.
+
+* Columns are mapped **by position**: the first ``<field>`` of a level
+  fills the hierarchy column, the second one the second column, and so on.
+  The header is always the one of the view, and a level declaring fewer
+  fields than the view has columns leaves the remaining cells empty.
+* A row of a child layer carries the classes ``o_hierarchy_row
+  o_hierarchy_level_row``, the attribute ``data-res-model`` holding the
+  model of the layer and ``data-key`` holding ``"<model>,<id>"``. Rows of
+  the model of the view keep their usual ``data-key``.
+* Clicking a row of a child layer opens the **form of that record**, in its
+  own model.
+* Totals, the grand total, the search, the pager and the ancestor search
+  only concern the model of the view; a child layer takes no part in them.
+
+The arch is validated when the view is saved, and anything below is
+rejected with a validation error:
+
+* ``model`` is not a model;
+* ``relation_field`` does not exist on the layer above, is not a
+  ``one2many``/``many2many``, or does not point to ``model``;
+* a ``<field>`` of the level is not a field of ``model``;
+* ``sum`` or ``decoration-*`` on a ``<level>`` or on one of its fields;
+* the level declares more ``<field>`` than the view has columns (a view
+  without any ``<field>`` counts as one column).
+
+A ``<level>`` whose model the current user is not allowed to read is
+dropped from the arch sent to that user, together with every level nested
+in it. The server reports every ``<level>`` as the ``hierarchy`` sub-view
+of its relation field, like core reports the sub-view of an x2many field:
+``fields[relation_field]["views"]["hierarchy"]`` holds the ``arch`` and the
+``fields`` of the level, and the same again one level deeper for a nested
+level.
+
 Example
 -------
 
@@ -353,6 +431,10 @@ Known limitations
 * Column aggregation is a **sum** only: ``avg=``, ``min=``, ``max=`` and a
   count of the descendants are not supported, and neither is exporting the
   totals to XLSX/CSV.
+* A child layer (``<level>``) is a plain, read only drawing of the records
+  of another model: it has no ``sum``, no ``decoration-*``, no search, no
+  filter and no pager of its own, and it cannot nest ``parent_field`` or
+  ``child_field`` inside itself.
 * A mixed currency total is refused, not resolved: amounts are never
   converted to the company currency, and one cell never shows one subtotal
   per currency (see *Monetary totals and mixed currencies*).
