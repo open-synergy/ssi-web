@@ -35,6 +35,7 @@
                     <tr
                         t-attf-class="o_hierarchy_row #{widget.rowClass(row)}"
                         t-att-data-key="row.key"
+                        t-att-data-res-model="widget.rowResModel(row)"
                         role="treeitem"
                         t-att-aria-level="widget.ariaLevel(row)"
                         t-att-aria-expanded="widget.ariaExpanded(row)"
@@ -54,6 +55,7 @@
                             <span t-else="" class="o_hierarchy_toggle_placeholder" />
                             <span
                                 class="o_hierarchy_label"
+                                t-att-title="widget.levelTitle(row)"
                                 t-esc="widget.mainLabel(row)"
                             />
                         </td>
@@ -61,7 +63,7 @@
                             <td
                                 t-attf-class="#{widget.cellClass(row, column)}"
                                 t-att-title="widget.cellTitle(row, column)"
-                                t-esc="widget.formatCell(row, column)"
+                                t-esc="widget.formatCell(row, column, column_index + 1)"
                             />
                         </t>
                     </tr>

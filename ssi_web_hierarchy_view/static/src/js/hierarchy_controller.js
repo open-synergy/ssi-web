@@ -137,14 +137,29 @@ odoo.define("ssi_web_hierarchy_view.HierarchyController", function (require) {
         },
 
         /**
-         * Opens the clicked record in the model's own form view, the same
-         * way clicking a row does in a standard list view.
+         * Opens the clicked record in its model's own form view, the same
+         * way clicking a row does in a standard list view. A record of
+         * another model, which is what a row of a child layer is, cannot
+         * be reached by switching view, since the views of this action are
+         * those of its own model: a form action of that model is opened
+         * instead.
          *
          * @private
          * @param {OdooEvent} event
          */
         _onOpenRecord: function (event) {
             event.stopPropagation();
+            const model = event.data.model;
+            if (model && model !== this.modelName) {
+                this.do_action({
+                    type: "ir.actions.act_window",
+                    res_model: model,
+                    res_id: event.data.id,
+                    views: [[false, "form"]],
+                    target: "current",
+                });
+                return;
+            }
             this.trigger_up("switch_view", {
                 view_type: "form",
                 res_id: event.data.id,

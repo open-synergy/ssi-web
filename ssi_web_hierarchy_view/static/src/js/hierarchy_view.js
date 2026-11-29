@@ -83,11 +83,14 @@ odoo.define("ssi_web_hierarchy_view.HierarchyView", function (require) {
             this.rendererParams.decorations = this._parseDecorations(attrs);
 
             this.loadParams.modelName = this.controllerParams.modelName;
+            const levels = this._buildLevels(fields);
+            this.loadParams.levels = levels;
             this.loadParams.fieldNames = this._fieldNames(
                 columns,
                 childField,
                 parentField,
-                fields
+                fields,
+                levels
             );
             this.loadParams.childField = childField;
             this.loadParams.parentField = parentField;
@@ -135,6 +138,81 @@ odoo.define("ssi_web_hierarchy_view.HierarchyView", function (require) {
                 }
             }
             return columns;
+        },
+
+        /**
+         * The child layers declared by the ``<level>`` tags of the arch.
+         * The server takes every ``<level>`` out of the arch and reports
+         * it as the ``hierarchy`` sub-view of its relation field, the way
+         * core reports the sub-view of an x2many field, so a layer is
+         * found through the fields of the view rather than through its
+         * arch.
+         *
+         * @private
+         * @param {Object} fields the fields of the layer above
+         * @returns {Array} [{relationField, model, label, columns, fields,
+         *      fieldNames, levels}], in the order the server reported them
+         */
+        _buildLevels: function (fields) {
+            const levels = [];
+            for (const name of Object.keys(fields)) {
+                const info = fields[name].views && fields[name].views.hierarchy;
+                if (info) {
+                    levels.push(this._buildLevel(name, info));
+                }
+            }
+            return levels;
+        },
+
+        /**
+         * @private
+         * @param {String} relationField the x2many field of the layer above
+         * @param {Object} info the ``hierarchy`` sub-view of that field,
+         *      {arch, fields}
+         * @returns {Object} the child layer; its columns are the
+         *      ``<field>`` children of the level, mapped by position to
+         *      the columns of the tree
+         */
+        _buildLevel: function (relationField, info) {
+            const root = new DOMParser().parseFromString(info.arch, "text/xml")
+                .documentElement;
+            const fields = info.fields || {};
+            const columns = [];
+            for (const child of Array.from(root.children)) {
+                const name = child.getAttribute("name");
+                if (child.tagName === "field" && name) {
+                    const field = fields[name] || {};
+                    columns.push({
+                        name: name,
+                        label: child.getAttribute("string") || field.string || name,
+                    });
+                }
+            }
+            const levels = this._buildLevels(fields);
+            const names = ["display_name"];
+            for (const column of columns) {
+                names.push(column.name);
+                const field = fields[column.name] || {};
+                if (field.type === "monetary") {
+                    const currencyField =
+                        field.currency_field || DEFAULT_CURRENCY_FIELD;
+                    if (fields[currencyField]) {
+                        names.push(currencyField);
+                    }
+                }
+            }
+            for (const level of levels) {
+                names.push(level.relationField);
+            }
+            return {
+                relationField: relationField,
+                model: root.getAttribute("model"),
+                label: root.getAttribute("string") || false,
+                columns: columns,
+                fields: fields,
+                fieldNames: _.uniq(names),
+                levels: levels,
+            };
         },
 
         /**
@@ -210,16 +288,19 @@ odoo.define("ssi_web_hierarchy_view.HierarchyView", function (require) {
          * the model can tell whether a row has children and, in
          * ``child_field`` mode, read them without an extra search, plus the
          * fields a decoration expression reads and the currency field of a
-         * monetary total, which are usually no column at all.
+         * monetary total, which are usually no column at all, plus the
+         * relation field of every child layer, which carries the ids of
+         * the rows hanging under a record.
          *
          * @private
          * @param {Array} columns
          * @param {String|Boolean} childField
          * @param {String|Boolean} parentField
          * @param {Object} fields viewInfo.fields
+         * @param {Array} levels the child layers of the view
          * @returns {Array}
          */
-        _fieldNames: function (columns, childField, parentField, fields) {
+        _fieldNames: function (columns, childField, parentField, fields, levels) {
             const names = ["display_name"];
             for (const column of columns) {
                 names.push(column.name);
@@ -235,6 +316,9 @@ odoo.define("ssi_web_hierarchy_view.HierarchyView", function (require) {
             }
             for (const name of this._currencyFieldNames(columns, fields)) {
                 names.push(name);
+            }
+            for (const level of levels) {
+                names.push(level.relationField);
             }
             return _.uniq(names);
         },

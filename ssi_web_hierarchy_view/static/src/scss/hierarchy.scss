@@ -43,6 +43,18 @@
     }
 }
 
+// A row of a child layer is a record of ANOTHER model hanging under the
+// rows of the model of the view. A subtle left rule and a muted text colour
+// tell it apart from the rows of the model of the view without hiding it,
+// and a database can restyle it through the class alone.
+.o_hierarchy_row.o_hierarchy_level_row {
+    color: #495057;
+
+    .o_hierarchy_cell_main {
+        box-shadow: inset 3px 0 0 #ced4da;
+    }
+}
+
 // While a search view filter is active, a row is either a record that
 // matched the filter or one of the ancestors dragged along to keep the
 // match reachable. Only the former is highlighted.

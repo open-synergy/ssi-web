@@ -543,3 +543,288 @@ scenarios:
           view_id.type:
             type: "value"
             expected: "hierarchy"
+
+  - name: "ssi_web_hierarchy_view - A level of another model is accepted"
+    steps:
+      - step: "Create a hierarchy view with the bank accounts as a level"
+        action: "create"
+        model: "ir.ui.view"
+        save_as: "view"
+        values:
+          name: "Partner Hierarchy Level"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level
+                    model="res.partner.bank"
+                    relation_field="bank_ids"
+                    string="Bank accounts"
+                >
+                    <field name="acc_number" />
+                </level>
+            </hierarchy>
+      - step: "Assert the view was stored with its level"
+        action: "assert"
+        target: "view"
+        asserts:
+          type:
+            type: "value"
+            expected: "hierarchy"
+          arch_db:
+            type: "value"
+            operator: "contains"
+            expected: "relation_field"
+
+  - name: "ssi_web_hierarchy_view - Two nested levels are accepted"
+    steps:
+      - step: "Create a hierarchy view with the users, then their groups"
+        action: "create"
+        model: "ir.ui.view"
+        save_as: "view"
+        values:
+          name: "Partner Hierarchy Nested Levels"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.users" relation_field="user_ids">
+                    <field name="name" />
+                    <level model="res.groups" relation_field="groups_id">
+                        <field name="name" />
+                    </level>
+                </level>
+            </hierarchy>
+      - step: "Assert the view was stored with both levels"
+        action: "assert"
+        target: "view"
+        asserts:
+          type:
+            type: "value"
+            expected: "hierarchy"
+          arch_db:
+            type: "value"
+            operator: "contains"
+            expected: "groups_id"
+
+  - name: "ssi_web_hierarchy_view - A level of a model that does not exist is rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Attribute model"
+        values:
+          name: "Partner Hierarchy Level Unknown Model"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="no.such.model" relation_field="bank_ids">
+                    <field name="name" />
+                </level>
+            </hierarchy>
+
+  - name: "ssi_web_hierarchy_view - A level with an unknown relation_field is rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "does not exist on model"
+        values:
+          name: "Partner Hierarchy Level Unknown Relation"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level
+                    model="res.partner.bank"
+                    relation_field="no_such_field_at_all"
+                >
+                    <field name="acc_number" />
+                </level>
+            </hierarchy>
+
+  - name:
+      "ssi_web_hierarchy_view - A level whose relation_field is a many2one is rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "is not a one2many or many2many"
+        values:
+          name: "Partner Hierarchy Level Many2one Relation"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.partner" relation_field="parent_id">
+                    <field name="name" />
+                </level>
+            </hierarchy>
+
+  - name:
+      "ssi_web_hierarchy_view - A level whose relation_field points to another model is
+      rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "is not a one2many or many2many"
+        values:
+          name: "Partner Hierarchy Level Foreign Comodel"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.users" relation_field="bank_ids">
+                    <field name="name" />
+                </level>
+            </hierarchy>
+
+  - name:
+      "ssi_web_hierarchy_view - A level field that is not a field of the level model is
+      rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "does not exist"
+        values:
+          name: "Partner Hierarchy Level Unknown Field"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.partner.bank" relation_field="bank_ids">
+                    <field name="no_such_field_at_all" />
+                </level>
+            </hierarchy>
+
+  - name:
+      "ssi_web_hierarchy_view - A level field that is a field of the root only is
+      rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "does not exist"
+        values:
+          name: "Partner Hierarchy Level Root Field"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.partner.bank" relation_field="bank_ids">
+                    <field name="parent_id" />
+                </level>
+            </hierarchy>
+
+  - name: "ssi_web_hierarchy_view - sum on a level field is rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "not supported inside a level"
+        values:
+          name: "Partner Hierarchy Level Sum"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.partner.bank" relation_field="bank_ids">
+                    <field name="sequence" sum="Total" />
+                </level>
+            </hierarchy>
+
+  - name: "ssi_web_hierarchy_view - A decoration on a level is rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "not supported inside a level"
+        values:
+          name: "Partner Hierarchy Level Decoration"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level
+                    model="res.partner.bank"
+                    relation_field="bank_ids"
+                    decoration-danger="not active"
+                >
+                    <field name="acc_number" />
+                </level>
+            </hierarchy>
+
+  - name:
+      "ssi_web_hierarchy_view - A level with more fields than the tree has columns is
+      rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "more fields"
+        values:
+          name: "Partner Hierarchy Level Too Many Fields"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.partner.bank" relation_field="bank_ids">
+                    <field name="acc_number" />
+                    <field name="bank_id" />
+                </level>
+            </hierarchy>
+
+  - name: "ssi_web_hierarchy_view - An invalid level nested in a valid one is rejected"
+    steps:
+      - step: "Create a hierarchy view with a level that must be rejected"
+        action: "create"
+        model: "ir.ui.view"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "does not exist on model"
+        values:
+          name: "Partner Hierarchy Nested Level Invalid"
+          model: "res.partner"
+          type: "hierarchy"
+          arch: |
+            <hierarchy parent_field="parent_id">
+                <field name="name" />
+                <level model="res.users" relation_field="user_ids">
+                    <field name="name" />
+                    <level model="res.groups" relation_field="no_such_field">
+                        <field name="name" />
+                    </level>
+                </level>
+            </hierarchy>
