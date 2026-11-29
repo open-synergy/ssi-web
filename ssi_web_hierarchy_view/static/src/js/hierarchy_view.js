@@ -83,7 +83,10 @@ odoo.define("ssi_web_hierarchy_view.HierarchyView", function (require) {
             this.rendererParams.decorations = this._parseDecorations(attrs);
 
             this.loadParams.modelName = this.controllerParams.modelName;
-            const levels = this._buildLevels(fields);
+            // The ``views`` key of a field lives only on ``this.fields``
+            // (the ``fields_view_get`` fields): ``viewInfo.fields`` is the
+            // ``fields_get`` of the model, which carries no sub-views.
+            const levels = this._buildLevels(this.fields);
             this.loadParams.levels = levels;
             this.loadParams.fieldNames = this._fieldNames(
                 columns,

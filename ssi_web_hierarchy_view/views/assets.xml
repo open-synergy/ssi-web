@@ -31,4 +31,16 @@
             />
         </xpath>
     </template>
+    <template
+        id="qunit_suite_tests"
+        name="ssi_web_hierarchy_view tests"
+        inherit_id="web.qunit_suite_tests"
+    >
+        <xpath expr="." position="inside">
+            <script
+                type="text/javascript"
+                src="/ssi_web_hierarchy_view/static/tests/hierarchy_level_tests.js"
+            />
+        </xpath>
+    </template>
 </odoo>
