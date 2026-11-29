@@ -1033,7 +1033,10 @@ class TestSsiWebHierarchyView(YamlTransactionCase):
         )
         self.assertNotIn("groups_id", result["fields"])
         users = result["fields"]["user_ids"]["views"]["hierarchy"]
-        self.assertNotIn("<level", users["arch"])
+        # The arch is the level's own element: it is the only <level>
+        # in it, the nested one having moved to its relation field.
+        self.assertEqual(users["arch"].count("<level"), 1)
+        self.assertNotIn('model="res.groups"', users["arch"])
         self.assertIn("groups_id", users["fields"])
         groups = users["fields"]["groups_id"]["views"]["hierarchy"]
         self.assertIn("name", groups["fields"])
