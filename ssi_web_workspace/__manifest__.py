@@ -5,7 +5,7 @@
     "name": "Web Workspace",
     "summary": "My Workspace: a tile screen of the menus assigned to a user",
     "category": "Web",
-    "version": "14.0.1.0.4",
+    "version": "14.0.1.1.0",
     "website": "https://simetri-sinergi.id",
     "author": "OpenSynergy Indonesia, PT. Simetri Sinergi Indonesia",
     "contributors": [
