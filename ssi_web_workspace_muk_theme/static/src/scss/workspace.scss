@@ -1,0 +1,29 @@
+// Theme the My Workspace screen with the variables of the MuK theme. The
+// values are referenced, never copied: the settings editor of the MuK theme
+// rewrites them, and this bundle is compiled again after every change.
+// Every rule is scoped to both classes so that it wins over the base module
+// whatever the loading order is.
+.o_ssi_workspace.o_ssi_workspace_muk {
+    // Dark base shown until the company background image has loaded; the
+    // default text color of the theme is light.
+    background-color: $o-brand-odoo;
+
+    .o_ssi_workspace_tile,
+    .o_ssi_workspace_name,
+    .o_ssi_workspace_icon_placeholder {
+        color: $mk-apps-color;
+    }
+
+    .o_ssi_workspace_tile {
+        &:hover,
+        &:focus,
+        &:active {
+            color: $mk-apps-color;
+        }
+    }
+
+    // ``text-muted`` carries ``!important`` in Bootstrap.
+    .o_ssi_workspace_empty {
+        color: $mk-apps-color !important;
+    }
+}

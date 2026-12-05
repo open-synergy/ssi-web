@@ -1,0 +1,30 @@
+scenarios:
+  - name: "ssi_web_workspace_muk_theme - Module is installed automatically"
+    steps:
+      - step: "Search for the installed glue module flagged auto_install"
+        action: "search"
+        model: "ir.module.module"
+        domain:
+          - ["name", "=", "ssi_web_workspace_muk_theme"]
+          - ["state", "=", "installed"]
+          - ["auto_install", "=", true]
+        save_as: "module"
+        expect_count: 1
+
+  - name: "ssi_web_workspace_muk_theme - Assets template extends the backend bundle"
+    steps:
+      - step: "Resolve the assets template of the module"
+        action: "ref"
+        xml_id: "ssi_web_workspace_muk_theme.assets_backend"
+        save_as: "assets_template"
+      - step: "Resolve the backend bundle"
+        action: "ref"
+        xml_id: "web.assets_backend"
+        save_as: "backend_bundle"
+      - step: "Assert the template inherits the backend bundle"
+        action: "assert"
+        target: "assets_template"
+        asserts:
+          inherit_id:
+            type: "m2o"
+            expected: "REC: backend_bundle"

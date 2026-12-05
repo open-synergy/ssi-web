@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/AGPL). -->
+<odoo>
+    <!-- The stylesheet lives in web.assets_backend on purpose: that bundle
+         is compiled with web._assets_primary_variables, so the values saved
+         from the MuK theme settings reach the SCSS variables used here. -->
+    <template
+        id="assets_backend"
+        name="ssi_web_workspace_muk_theme assets"
+        inherit_id="web.assets_backend"
+    >
+        <xpath expr="." position="inside">
+            <link
+                rel="stylesheet"
+                type="text/scss"
+                href="/ssi_web_workspace_muk_theme/static/src/scss/workspace.scss"
+            />
+            <script
+                type="text/javascript"
+                src="/ssi_web_workspace_muk_theme/static/src/js/workspace.js"
+            />
+        </xpath>
+    </template>
+
+    <template
+        id="qunit_suite_tests"
+        name="ssi_web_workspace_muk_theme tests"
+        inherit_id="web.qunit_suite_tests"
+    >
+        <xpath expr="." position="inside">
+            <script
+                type="text/javascript"
+                src="/ssi_web_workspace_muk_theme/static/tests/workspace_tests.js"
+            />
+        </xpath>
+    </template>
+</odoo>
