@@ -113,8 +113,8 @@ scenarios:
     steps:
       - step: "Resolve a menu that opens an action"
         action: "ref"
-        xml_id: "base.menu_action_res_users"
-        save_as: "menu_users"
+        xml_id: "base.menu_action_res_groups"
+        save_as: "menu_groups"
       - step: "Create an internal user without administration rights"
         action: "create"
         model: "res.users"
@@ -128,7 +128,7 @@ scenarios:
         model: "workspace_menu"
         save_as: "assignment"
         values:
-          menu_id: "REC: menu_users.id"
+          menu_id: "REC: menu_groups.id"
       - step: "Creating as a regular user must fail"
         action: "create"
         model: "workspace_menu"
@@ -136,7 +136,7 @@ scenarios:
         expect_error:
           type: "AccessError"
         values:
-          menu_id: "REC: menu_users.id"
+          menu_id: "REC: menu_groups.id"
       - step: "Writing as a regular user must fail"
         action: "write"
         target: "assignment"
