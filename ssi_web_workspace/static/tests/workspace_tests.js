@@ -62,6 +62,10 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
                     fields: ACTIVITY_FIELDS,
                     records: params.records,
                 },
+                "res.users": {
+                    fields: {},
+                    records: [{id: USER_ID, display_name: "Test User"}],
+                },
             },
             archs: ACTIVITY_ARCHS,
             session: {uid: USER_ID, user_context: {uid: USER_ID}},
