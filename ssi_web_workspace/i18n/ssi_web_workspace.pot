@@ -131,7 +131,10 @@ msgid "Sequence"
 msgstr ""
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/js/activity_fields.js:0
 #: model_terms:ir.ui.view,arch_db:ssi_web_workspace.mail_activity_view_search_workspace
+#, python-format
 msgid "Today"
 msgstr ""
 
