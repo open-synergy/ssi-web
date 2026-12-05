@@ -67,16 +67,17 @@ class WorkspaceMenu(models.Model):
         """
         for record in self.sudo():
             if not record._check_menu_id_action_condition():
-                error_message = """
+                raise ValidationError(
+                    _(
+                        """
 Context: Assign a menu to the workspace
 Database ID: %s
 Problem: Menu %s does not open an action
 Solution: Choose a menu that opens an action
-""" % (
-                    record.id,
-                    record.menu_id.display_name,
+"""
+                    )
+                    % (record.id, record.menu_id.display_name)
                 )
-                raise ValidationError(_(error_message))
 
     def _check_menu_id_action_condition(self):
         """Tell whether the menu of this record opens an action.
@@ -102,16 +103,17 @@ Solution: Choose a menu that opens an action
         """
         for record in self.sudo():
             if not record._check_menu_id_unique_condition():
-                error_message = """
+                raise ValidationError(
+                    _(
+                        """
 Context: Assign a menu to the workspace
 Database ID: %s
 Problem: Menu %s is already assigned in another record
 Solution: Edit the existing record instead of creating a new one
-""" % (
-                    record.id,
-                    record.menu_id.display_name,
+"""
+                    )
+                    % (record.id, record.menu_id.display_name)
                 )
-                raise ValidationError(_(error_message))
 
     def _check_menu_id_unique_condition(self):
         """Tell whether no other record holds the menu of this record.
