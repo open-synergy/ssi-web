@@ -36,6 +36,13 @@ msgid ""
 msgstr ""
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Activity Type"
+msgstr ""
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__create_uid
 msgid "Created by"
 msgstr ""
@@ -48,6 +55,20 @@ msgstr ""
 #. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__display_name
 msgid "Display Name"
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Document"
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Due Date"
 msgstr ""
 
 #. module: ssi_web_workspace
@@ -84,6 +105,13 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Mark as Done"
+msgstr ""
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__menu_id
 msgid "Menu"
 msgstr ""
@@ -93,6 +121,13 @@ msgstr ""
 msgid ""
 "Menu shown as a tile. Only menus that open an action can be assigned, "
 "because the tile opens that action."
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "My Activities"
 msgstr ""
 
 #. module: ssi_web_workspace
@@ -114,8 +149,43 @@ msgid "Order of the tile on the workspace screen. Lower values come first."
 msgstr ""
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Overdue"
+msgstr ""
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__sequence
 msgid "Sequence"
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Status"
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Summary"
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Today"
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Upcoming"
 msgstr ""
 
 #. module: ssi_web_workspace
@@ -138,4 +208,11 @@ msgstr ""
 #: model:ir.actions.act_window,name:ssi_web_workspace.workspace_menu_action
 #: model:ir.ui.menu,name:ssi_web_workspace.workspace_menu_menu
 msgid "Workspace Menus"
+msgstr ""
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "You have no open activities."
 msgstr ""
