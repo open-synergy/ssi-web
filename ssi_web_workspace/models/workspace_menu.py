@@ -185,6 +185,85 @@ Solution: Edit the existing record instead of creating a new one
         return result
 
     @api.model
+    def get_workspace_activities(self, state_filter="all"):
+        """Return the open activities of the current user for the screen.
+
+        Only activities assigned to the current user are taken. "Today"
+        is computed in the time zone of the user, the same basis the core
+        uses for the ``state`` of an activity, because ``state`` is not
+        stored and cannot be searched. Activities whose related document
+        the user cannot read are dropped instead of failing the screen.
+        At most ten activities are returned, the nearest deadline first.
+
+        :param state_filter: one of ``all``, ``overdue``, ``today`` or
+            ``planned``
+        :raises ValueError: when ``state_filter`` is not a known key
+        :return: list of dicts with the keys ``id``, ``activity_type``,
+            ``summary``, ``res_name``, ``res_model``, ``res_id``,
+            ``date_deadline`` (``YYYY-MM-DD``) and ``state``
+        """
+        if state_filter not in ("all", "overdue", "today", "planned"):
+            raise ValueError("Unknown activity filter: %s" % state_filter)
+        today = fields.Date.context_today(self.with_context(tz=self.env.user.tz))
+        domain = [("user_id", "=", self.env.uid)]
+        if state_filter == "overdue":
+            domain.append(("date_deadline", "<", today))
+        elif state_filter == "today":
+            domain.append(("date_deadline", "=", today))
+        elif state_filter == "planned":
+            domain.append(("date_deadline", ">", today))
+        activities = self.env["mail.activity"].search(
+            domain, order="date_deadline asc, id asc"
+        )
+        activities = self._filter_readable_activities(activities)[:10]
+        return [
+            {
+                "id": activity.id,
+                "activity_type": activity.activity_type_id.name or False,
+                "summary": activity.summary or False,
+                "res_name": activity.res_name,
+                "res_model": activity.res_model,
+                "res_id": activity.res_id,
+                "date_deadline": fields.Date.to_string(activity.date_deadline),
+                "state": activity.state,
+            }
+            for activity in activities
+        ]
+
+    @api.model
+    def _filter_readable_activities(self, activities):
+        """Keep the activities whose related document the user can read.
+
+        The core access check of ``mail.activity`` asks for the WRITE
+        right on the document when the model has a ``_mail_post_access``
+        of ``write`` (the default), so a read-only user would lose every
+        activity. The screen only shows the activities, so the READ right
+        on the document is what is checked here. The order of
+        ``activities`` is kept.
+
+        :param activities: a ``mail.activity`` recordset
+        :return: the sub-list of ``activities`` as a ``mail.activity``
+            recordset, in the original order
+        """
+        res_ids_by_model = {}
+        for activity in activities.sudo():
+            if activity.res_model and activity.res_id:
+                res_ids_by_model.setdefault(activity.res_model, set()).add(
+                    activity.res_id
+                )
+        readable = set()
+        for model_name, res_ids in res_ids_by_model.items():
+            if model_name not in self.env:
+                continue
+            model = self.env[model_name]
+            if not model.check_access_rights("read", raise_exception=False):
+                continue
+            records = model.browse(sorted(res_ids)).exists()
+            for res_id in records._filter_access_rules("read").ids:
+                readable.add((model_name, res_id))
+        return activities.filtered(lambda act: (act.res_model, act.res_id) in readable)
+
+    @api.model
     def _get_menu_path_ids(self, menu):
         """Return the ids of a menu and of its ancestors, root first.
 
