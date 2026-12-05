@@ -16,6 +16,11 @@ FILTERS = {
     "activities_today": "Today",
     "activities_upcoming_all": "Upcoming",
 }
+WIDGETS = {
+    "res_name": "ssi_workspace_activity_document",
+    "activity_type_id": "ssi_workspace_activity_type",
+    "date_deadline": "ssi_workspace_activity_deadline",
+}
 
 
 @tagged("post_install", "-at_install")
@@ -83,6 +88,55 @@ class TestWorkspaceActivityViews(YamlTransactionCase):
         self.assertEqual(root.get("limit"), "10")
         for name in ("res_model", "res_id"):
             self.assertTrue(root.xpath("//field[@name='%s']" % name))
+
+    def test_tree_has_no_row_decoration(self):
+        """Drop the row colouring of the core list view.
+
+        Pure Python -- trigger P4 (L-08: the arch is matched against
+        a pattern, not compared to a value).
+        """
+        view = self._get_view("tree", "tree_view_ref", TREE_REF)
+        root = etree.fromstring(view["arch"])
+        self.assertIsNone(root.get("decoration-danger"))
+        self.assertIsNone(root.get("decoration-success"))
+
+    def test_tree_cell_widgets(self):
+        """Set the three cell widgets on the list view.
+
+        Pure Python -- trigger P4 (L-08: the arch is matched against
+        a pattern, not compared to a value).
+        """
+        view = self._get_view("tree", "tree_view_ref", TREE_REF)
+        root = etree.fromstring(view["arch"])
+        for name, widget in WIDGETS.items():
+            nodes = root.xpath("//field[@name='%s']" % name)
+            self.assertEqual(len(nodes), 1)
+            self.assertEqual(nodes[0].get("widget"), widget)
+
+    def test_tree_widget_source_fields(self):
+        """Keep the source fields of the widgets as hidden columns.
+
+        Pure Python -- trigger P4 (L-08: the arch is matched against
+        a pattern, not compared to a value).
+        """
+        view = self._get_view("tree", "tree_view_ref", TREE_REF)
+        root = etree.fromstring(view["arch"])
+        for name in ("res_model_id", "icon"):
+            nodes = root.xpath("//field[@name='%s']" % name)
+            self.assertEqual(len(nodes), 1)
+            modifiers = json.loads(nodes[0].get("modifiers") or "{}")
+            self.assertTrue(modifiers.get("column_invisible"))
+
+    def test_core_tree_keeps_row_decoration(self):
+        """Keep the row colouring in the core list view.
+
+        Pure Python -- trigger P4 (L-08: the arch is matched against
+        a pattern, not compared to a value).
+        """
+        view = self._get_view("tree")
+        root = etree.fromstring(view["arch"])
+        self.assertTrue(root.get("decoration-danger"))
+        self.assertTrue(root.get("decoration-success"))
 
     def test_search_view_ref_shows_filters(self):
         """Show the three activity filters in the module's search view.

@@ -42,7 +42,11 @@
     </t>
     <t t-name="ssi_web_workspace.WorkspaceActivities">
         <div class="o_ssi_workspace_activities">
-            <h4 class="o_ssi_workspace_activities_title">My Activities</h4>
+            <div class="o_ssi_workspace_activities_header">
+                <i class="fa fa-clock-o" aria-hidden="true" />
+                <h4 class="o_ssi_workspace_activities_title">My Activities</h4>
+                <span class="o_ssi_workspace_activities_count" />
+            </div>
             <div class="o_ssi_workspace_activity_view" />
         </div>
     </t>
