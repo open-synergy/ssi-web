@@ -15,6 +15,38 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: ssi_web_workspace
+#: code:addons/ssi_web_workspace/models/workspace_menu.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Assign a menu to the workspace\n"
+"Database ID: %s\n"
+"Problem: Menu %s does not open an action\n"
+"Solution: Choose a menu that opens an action\n"
+msgstr ""
+"\n"
+"Konteks: Menetapkan menu ke ruang kerja\n"
+"ID Database: %s\n"
+"Masalah: Menu %s tidak membuka sebuah aksi\n"
+"Solusi: Pilih menu yang membuka sebuah aksi\n"
+
+#. module: ssi_web_workspace
+#: code:addons/ssi_web_workspace/models/workspace_menu.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Assign a menu to the workspace\n"
+"Database ID: %s\n"
+"Problem: Menu %s is already assigned in another record\n"
+"Solution: Edit the existing record instead of creating a new one\n"
+msgstr ""
+"\n"
+"Konteks: Menetapkan menu ke ruang kerja\n"
+"ID Database: %s\n"
+"Masalah: Menu %s sudah ditetapkan di rekaman lain\n"
+"Solusi: Ubah rekaman yang sudah ada, jangan membuat yang baru\n"
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__create_uid
 msgid "Created by"
 msgstr "Dibuat oleh"
