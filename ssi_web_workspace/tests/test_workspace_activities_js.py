@@ -23,7 +23,7 @@ class TestWorkspaceActivitiesJs(HttpCase):
         locked to ``TransactionCase``).
         """
         self.browser_js(
-            "/web/tests?module=ssi_web_workspace&failfast",
+            "/web/tests?module=ssi_web_workspace",
             "",
             "",
             login="admin",

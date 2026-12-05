@@ -174,7 +174,7 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
             });
 
             await testUtils.dom.click(
-                env.workspace.$(".o_data_row:first .o_data_cell")
+                env.workspace.$(".o_data_row:first .o_data_cell:first")
             );
 
             assert.strictEqual(actions.length, 1, "one action is opened");
@@ -236,10 +236,7 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
             assert.strictEqual(searches.length, 2, "the list is read again");
             assert.deepEqual(
                 searches[1].domain,
-                [
-                    ["user_id", "=", USER_ID],
-                    ["date_deadline", "<", "2000-01-01"],
-                ],
+                ["&", ["user_id", "=", USER_ID], ["date_deadline", "<", "2000-01-01"]],
                 "the filter is added to the domain of the user"
             );
             assert.deepEqual(
