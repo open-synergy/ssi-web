@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/AGPL). -->
+<odoo>
+    <!-- Primary views with a high priority number, so they never become the
+         default view of mail.activity: they are loaded only by the My
+         Workspace screen, through tree_view_ref / search_view_ref. -->
+    <record id="mail_activity_view_tree_workspace" model="ir.ui.view">
+        <field name="name">mail.activity.view.tree.workspace</field>
+        <field name="model">mail.activity</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="inherit_id" ref="mail.mail_activity_view_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="limit">10</attribute>
+            </xpath>
+            <xpath expr="//field[@name='res_name']" position="after">
+                <field name="res_model" invisible="1" />
+                <field name="res_id" invisible="1" />
+            </xpath>
+        </field>
+    </record>
+    <record id="mail_activity_view_search_workspace" model="ir.ui.view">
+        <field name="name">mail.activity.view.search.workspace</field>
+        <field name="model">mail.activity</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="inherit_id" ref="mail.mail_activity_view_search" />
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='activities_overdue']" position="attributes">
+                <attribute name="invisible" />
+                <attribute name="string">Overdue</attribute>
+            </xpath>
+            <xpath expr="//filter[@name='activities_today']" position="attributes">
+                <attribute name="invisible" />
+                <attribute name="string">Today</attribute>
+            </xpath>
+            <xpath
+                expr="//filter[@name='activities_upcoming_all']"
+                position="attributes"
+            >
+                <attribute name="invisible" />
+                <attribute name="string">Upcoming</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,3 +1,7 @@
+.. image:: https://odoo-community.org/readme-banner-image
+   :target: https://odoo-community.org/get-involved?utm_source=readme
+   :alt: Odoo Community Association
+
 =============
 Web Workspace
 =============
@@ -46,11 +50,13 @@ order of the **Sequence** field. Click a tile to open that menu; the
 navigation bar moves to the app the menu belongs to. When nothing has been
 assigned, the screen says so.
 
-Above the tiles, the **My Activities** panel lists up to ten open activities
-assigned to you, the nearest deadline first. Use the **All**, **Overdue**,
-**Today** and **Upcoming** buttons to filter them by status. Click a row to
-open the related document, or click **Mark as Done** to close the activity
-without leaving the screen.
+Above the tiles, the **My Activities** list shows your open activities, the
+nearest deadline first, ten rows per page. It is the standard Odoo list view
+of activities, so you can click a column header to sort, use the **Overdue**,
+**Today** and **Upcoming** filters, and group the rows by **Deadline**,
+**Created By** or **Activity Type**. Click a row to open the related document;
+the breadcrumb brings you back to My Workspace. The list does not show the
+status of an activity and cannot mark an activity as done.
 
 Work Instruction
 ~~~~~~~~~~~~~~~~

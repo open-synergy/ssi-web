@@ -23,6 +23,7 @@
     "data": [
         "security/ir_model_access/workspace_menu.xml",
         "views/assets.xml",
+        "views/mail_activity_views.xml",
         "views/workspace_action.xml",
         "views/workspace_menu.xml",
     ],
