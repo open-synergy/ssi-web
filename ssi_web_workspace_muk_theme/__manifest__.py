@@ -5,7 +5,7 @@
     "name": "Web Workspace - MuK Theme",
     "summary": "Apply the MuK theme background and colors to My Workspace",
     "category": "Web",
-    "version": "14.0.1.0.1",
+    "version": "14.0.1.0.2",
     "website": "https://simetri-sinergi.id",
     "author": "OpenSynergy Indonesia, PT. Simetri Sinergi Indonesia",
     "contributors": [
