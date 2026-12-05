@@ -17,15 +17,45 @@ odoo.define("ssi_web_workspace_muk_theme.workspace_tests", function (require) {
     ];
 
     /**
-     * Build the My Workspace screen with a single mocked tile and an
-     * empty activity list.
+     * Build the My Workspace screen with a single mocked tile, an empty
+     * activity list and an empty ``mail.activity`` model with its list
+     * and search views, so an embedded activity list can load.
      *
      * @returns {Promise} resolved with an object holding the parent and
      *     the rendered widget.
      */
     async function createWorkspace() {
         const parent = await testUtils.createParent({
-            data: {},
+            data: {
+                "mail.activity": {
+                    fields: {
+                        res_name: {string: "Document Name", type: "char"},
+                        res_model: {string: "Model", type: "char"},
+                        res_id: {string: "Resource ID", type: "integer"},
+                        user_id: {
+                            string: "Assigned to",
+                            type: "many2one",
+                            relation: "res.users",
+                        },
+                        date_deadline: {string: "Due Date", type: "date"},
+                    },
+                    records: [],
+                },
+            },
+            archs: {
+                "mail.activity,false,list":
+                    '<tree default_order="date_deadline" limit="10">' +
+                    '<field name="res_name"/>' +
+                    '<field name="date_deadline"/>' +
+                    '<field name="res_model" invisible="1"/>' +
+                    '<field name="res_id" invisible="1"/>' +
+                    "</tree>",
+                "mail.activity,false,search":
+                    "<search>" +
+                    '<filter name="date_deadline" string="Due Date" ' +
+                    "domain=\"[('date_deadline', '!=', False)]\"/>" +
+                    "</search>",
+            },
             mockRPC: function (route, args) {
                 if (args.method === "get_workspace_tiles") {
                     return Promise.resolve(TILES);
