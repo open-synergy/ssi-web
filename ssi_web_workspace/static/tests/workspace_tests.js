@@ -453,6 +453,7 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
                 "block",
                 "a controller outside the panel is left alone"
             );
+            $outside.remove();
             env.parent.destroy();
         });
     });
