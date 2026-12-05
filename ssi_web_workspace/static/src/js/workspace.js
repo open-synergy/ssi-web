@@ -14,9 +14,25 @@ odoo.define("ssi_web_workspace.Workspace", function (require) {
      * List controller of the activities shown on the My Workspace screen.
      *
      * A click on a row opens the document the activity is logged on,
-     * instead of the form of the activity itself.
+     * instead of the form of the activity itself. After every load or
+     * reload, the total number of records is sent up to the screen, so
+     * the badge needs no extra request.
      */
     const ActivityListController = ListController.extend({
+        /**
+         * Send the total count of the list to the screen.
+         *
+         * @override {web.ListController}
+         * @param {Object} state state of the list
+         * @returns {Promise}
+         */
+        _update: function (state) {
+            return this._super.apply(this, arguments).then((result) => {
+                this.trigger_up("workspace_activity_count", {count: state.count});
+                return result;
+            });
+        },
+
         /**
          * Open the source document of the clicked activity.
          *
@@ -54,6 +70,9 @@ odoo.define("ssi_web_workspace.Workspace", function (require) {
         events: {
             "click .o_ssi_workspace_tile": "_onTileClicked",
         },
+        custom_events: _.extend({}, AbstractAction.prototype.custom_events, {
+            workspace_activity_count: "_onActivityCount",
+        }),
 
         /**
          * Load the tiles and build the activity list before the screen is
@@ -155,6 +174,17 @@ odoo.define("ssi_web_workspace.Workspace", function (require) {
                 .then((controller) => {
                     this.activityController = controller;
                 });
+        },
+
+        /**
+         * Show the number of activities in the badge of the panel title.
+         *
+         * @private
+         * @param {OdooEvent} ev
+         */
+        _onActivityCount: function (ev) {
+            ev.stopPropagation();
+            this.$(".o_ssi_workspace_activities_count").text(ev.data.count);
         },
 
         /**

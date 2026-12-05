@@ -28,15 +28,31 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
             relation: "res.users",
         },
         date_deadline: {string: "Due Date", type: "date"},
+        res_model_id: {
+            string: "Document Model",
+            type: "many2one",
+            relation: "ir.model",
+        },
+        activity_type_id: {
+            string: "Activity Type",
+            type: "many2one",
+            relation: "mail.activity.type",
+        },
+        icon: {string: "Icon", type: "char"},
     };
 
     const ACTIVITY_ARCHS = {
         "mail.activity,false,list":
             '<tree default_order="date_deadline" limit="10">' +
-            '<field name="res_name"/>' +
+            '<field name="res_name" widget="ssi_workspace_activity_document"/>' +
             '<field name="res_model" invisible="1"/>' +
             '<field name="res_id" invisible="1"/>' +
-            '<field name="date_deadline"/>' +
+            '<field name="res_model_id" invisible="1"/>' +
+            '<field name="icon" invisible="1"/>' +
+            '<field name="activity_type_id" ' +
+            'widget="ssi_workspace_activity_type"/>' +
+            '<field name="date_deadline" ' +
+            'widget="ssi_workspace_activity_deadline"/>' +
             "</tree>",
         "mail.activity,false,search":
             "<search>" +
@@ -66,6 +82,14 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
                     fields: {},
                     records: [{id: USER_ID, display_name: "Test User"}],
                 },
+                "ir.model": {
+                    fields: {},
+                    records: [{id: 1, display_name: "Contact"}],
+                },
+                "mail.activity.type": {
+                    fields: {},
+                    records: [{id: 1, display_name: "Call"}],
+                },
             },
             archs: ACTIVITY_ARCHS,
             session: {uid: USER_ID, user_context: {uid: USER_ID}},
@@ -94,17 +118,34 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
      * Build one ``mail.activity`` record of the mock.
      *
      * @param {Number} id activity id
+     * @param {Object} extra values that replace the defaults
      * @returns {Object} the record
      */
-    function makeRecord(id) {
-        return {
-            id: id,
-            res_name: "Document " + id,
-            res_model: "res.partner",
-            res_id: 100 + id,
-            user_id: USER_ID,
-            date_deadline: "2026-12-0" + id,
-        };
+    function makeRecord(id, extra) {
+        return Object.assign(
+            {
+                id: id,
+                res_name: "Document " + id,
+                res_model: "res.partner",
+                res_id: 100 + id,
+                res_model_id: 1,
+                activity_type_id: 1,
+                icon: "fa-phone",
+                user_id: USER_ID,
+                date_deadline: "2026-12-0" + id,
+            },
+            extra || {}
+        );
+    }
+
+    /**
+     * Format a day relative to today, built from ``moment()``.
+     *
+     * @param {Number} offset number of days from today
+     * @returns {String} the day as ``YYYY-MM-DD``
+     */
+    function dayFromToday(offset) {
+        return moment().add(offset, "days").format("YYYY-MM-DD");
     }
 
     QUnit.module("ssi_web_workspace", {}, function () {
@@ -246,5 +287,128 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
             );
             env.parent.destroy();
         });
+        QUnit.test("the badge shows the number of activities", async function (assert) {
+            assert.expect(3);
+            const searches = [];
+            const env = await createWorkspace({
+                tiles: TILES,
+                records: [makeRecord(1), makeRecord(2), makeRecord(3)],
+                actions: [],
+                searches: searches,
+            });
+            const $badge = env.workspace.$(".o_ssi_workspace_activities_count");
+
+            assert.strictEqual($badge.text(), "3", "the badge counts the records");
+            assert.strictEqual(searches.length, 1, "no extra request is sent");
+
+            await cpHelpers.toggleFilterMenu(env.workspace.$el);
+            await cpHelpers.toggleMenuItem(env.workspace.$el, "Overdue");
+
+            assert.strictEqual(
+                env.workspace.$(".o_ssi_workspace_activities_count").text(),
+                "0",
+                "the badge follows the filter"
+            );
+            env.parent.destroy();
+        });
+
+        QUnit.test(
+            "the document cell shows the document and its model",
+            async function (assert) {
+                assert.expect(2);
+                const env = await createWorkspace({
+                    tiles: TILES,
+                    records: [makeRecord(1)],
+                    actions: [],
+                    searches: [],
+                });
+                const $cell = env.workspace.$(".o_data_row:first .o_data_cell:first");
+
+                assert.ok($cell.text().indexOf("Document 1") >= 0, "document name");
+                assert.strictEqual(
+                    $cell.find(".o_ssi_workspace_activity_model").text(),
+                    "Contact",
+                    "the model name is below the document name"
+                );
+                env.parent.destroy();
+            }
+        );
+
+        QUnit.test("the type cell shows the icon, or a fallback", async function (
+            assert
+        ) {
+            assert.expect(4);
+            const env = await createWorkspace({
+                tiles: TILES,
+                records: [
+                    makeRecord(1, {icon: "fa-phone"}),
+                    makeRecord(2, {icon: false}),
+                ],
+                actions: [],
+                searches: [],
+            });
+            const $rows = env.workspace.$(".o_data_row");
+            const $first = $rows.eq(0).find(".o_ssi_workspace_activity_icon");
+            const $second = $rows.eq(1).find(".o_ssi_workspace_activity_icon");
+
+            assert.strictEqual($first.find("i.fa.fa-phone").length, 1, "the icon");
+            assert.strictEqual(
+                $second.find("i.fa.fa-circle-o").length,
+                1,
+                "the fallback icon"
+            );
+            assert.strictEqual(
+                $rows.eq(0).find(".o_data_cell:eq(1)").text().trim(),
+                "Call",
+                "the name of the type follows the icon"
+            );
+            assert.strictEqual($rows.length, 2, "both rows are drawn");
+            env.parent.destroy();
+        });
+
+        QUnit.test(
+            "the deadline is a chip and the row is not coloured",
+            async function (assert) {
+                assert.expect(6);
+                const env = await createWorkspace({
+                    tiles: TILES,
+                    records: [
+                        makeRecord(1, {date_deadline: dayFromToday(-1)}),
+                        makeRecord(2, {date_deadline: dayFromToday(0)}),
+                        makeRecord(3, {date_deadline: dayFromToday(1)}),
+                    ],
+                    actions: [],
+                    searches: [],
+                });
+                const $root = env.workspace.$el;
+
+                assert.strictEqual(
+                    $root.find(".o_ssi_workspace_chip_overdue").length,
+                    1
+                );
+                assert.strictEqual(
+                    $root.find(".o_ssi_workspace_chip_upcoming").length,
+                    1
+                );
+                assert.strictEqual($root.find(".o_ssi_workspace_chip_today").length, 1);
+                assert.strictEqual(
+                    $root.find(".o_ssi_workspace_chip_today").text(),
+                    "Today",
+                    "today is written as a word"
+                );
+                assert.strictEqual(
+                    $root.find(".o_ssi_workspace_chip_overdue").text(),
+                    $root.find(".o_ssi_workspace_chip_overdue").attr("title"),
+                    "a date is written as a date"
+                );
+                assert.strictEqual(
+                    $root.find(".o_data_row.text-danger, .o_data_row.text-success")
+                        .length,
+                    0,
+                    "no row is coloured"
+                );
+                env.parent.destroy();
+            }
+        );
     });
 });

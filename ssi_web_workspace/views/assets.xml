@@ -15,6 +15,10 @@
             />
             <script
                 type="text/javascript"
+                src="/ssi_web_workspace/static/src/js/activity_fields.js"
+            />
+            <script
+                type="text/javascript"
                 src="/ssi_web_workspace/static/src/js/workspace.js"
             />
         </xpath>

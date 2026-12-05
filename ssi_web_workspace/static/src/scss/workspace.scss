@@ -1,3 +1,7 @@
+$o-ssi-workspace-green: #2f5a43 !default;
+$o-ssi-workspace-mint: #a0cfb1 !default;
+$o-ssi-workspace-mint-light: #f1f8f4 !default;
+
 // Tile screen of the "My Workspace" client action. The layout values follow
 // the Apps screen of the MuK backend theme, but the rules are scoped to this
 // module so it works with or without that theme.
@@ -76,15 +80,155 @@
         text-align: center;
     }
 
+    // Activity panel: a white card with a mint accent. The colours are
+    // defined here, with no MuK variable, so the bundle compiles with or
+    // without that theme.
     .o_ssi_workspace_activities {
+        // The header and the control panel share one grid: the title, the
+        // badge and the search box on the first row, the filter buttons
+        // and the pager on the second, the table on the third. The
+        // wrappers of the embedded list use "display: contents" so their
+        // children take part in the grid; the DOM of the control panel is
+        // owned by OWL and is never moved.
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
         margin-bottom: 1.5rem;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        background: $o-view-background-color;
-        color: $o-main-text-color;
-    }
+        padding: 1rem 1.25rem;
+        border: 1px solid $o-ssi-workspace-mint;
+        border-radius: 0.75rem;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba($o-ssi-workspace-mint, 0.35);
+        color: $o-ssi-workspace-green;
 
-    .o_ssi_workspace_activities_title {
-        margin: 0 0 0.5rem;
+        .o_ssi_workspace_activity_view,
+        .o_list_view,
+        .o_control_panel,
+        .o_cp_top,
+        .o_cp_bottom {
+            display: contents;
+        }
+
+        // Left area of the buttons, the Import XML button and the total
+        // row do not belong to this panel.
+        .o_cp_bottom_left,
+        .o_cp_top_left,
+        .o_cp_import_xml,
+        tfoot {
+            display: none;
+        }
+
+        .o_ssi_workspace_activities_header {
+            grid-row: 1;
+            grid-column: 1;
+            display: flex;
+            align-items: center;
+            padding-right: 1rem;
+
+            .fa {
+                margin-right: 0.5rem;
+                color: $o-ssi-workspace-green;
+            }
+        }
+
+        .o_ssi_workspace_activities_title {
+            margin: 0;
+            color: $o-ssi-workspace-green;
+            font-weight: 600;
+        }
+
+        .o_ssi_workspace_activities_count {
+            margin-left: 0.5rem;
+            padding: 0 0.6rem;
+            border-radius: 1rem;
+            background: $o-ssi-workspace-mint;
+            color: $o-ssi-workspace-green;
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.5rem;
+        }
+
+        .o_cp_top_right {
+            grid-row: 1;
+            grid-column: 2;
+            justify-self: end;
+            width: 100%;
+            max-width: 28rem;
+        }
+
+        .o_cp_bottom_right {
+            grid-row: 2;
+            grid-column: 1 / -1;
+            justify-self: end;
+            margin: 0.5rem 0;
+        }
+
+        .o_content {
+            grid-row: 3;
+            grid-column: 1 / -1;
+            min-width: 0;
+            overflow-x: auto;
+        }
+
+        .o_list_table {
+            thead th {
+                border-bottom: 1px solid $o-ssi-workspace-mint;
+                background: $o-ssi-workspace-mint-light;
+                color: $o-ssi-workspace-green;
+            }
+
+            // No zebra: the Bootstrap rule is class + two types + a
+            // pseudo-class, which this selector outweighs.
+            tbody tr,
+            tbody tr:nth-of-type(odd) {
+                border-bottom: 1px solid $o-ssi-workspace-mint-light;
+                background-color: #fff;
+            }
+
+            tbody tr:hover {
+                background-color: $o-ssi-workspace-mint-light;
+            }
+        }
+
+        .o_ssi_workspace_activity_model {
+            display: block;
+            color: #8a8f8c;
+            font-size: 0.8rem;
+        }
+
+        .o_ssi_workspace_activity_icon {
+            display: inline-block;
+            width: 1.75rem;
+            height: 1.75rem;
+            margin-right: 0.5rem;
+            border-radius: 0.4rem;
+            background: $o-ssi-workspace-mint-light;
+            color: $o-ssi-workspace-green;
+            line-height: 1.75rem;
+            text-align: center;
+        }
+
+        .o_ssi_workspace_chip {
+            display: inline-block;
+            padding: 0.1rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .o_ssi_workspace_chip_overdue {
+            background: #fde4e4;
+            color: #b42323;
+        }
+
+        .o_ssi_workspace_chip_today {
+            background: #dff3e6;
+            color: $o-ssi-workspace-green;
+        }
+
+        .o_ssi_workspace_chip_upcoming {
+            background: #eceeed;
+            color: #5f6662;
+        }
     }
 }
