@@ -62,6 +62,13 @@ msgid "Display Name"
 msgstr "Nama Tampilan"
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/js/activity_fields.js:0
+#, python-format
+msgid "Due Today"
+msgstr "Hari ini"
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,help:ssi_web_workspace.field_workspace_menu__group_ids
 msgid ""
 "Every member of these groups gets this menu as a tile in their workspace, in "
@@ -147,10 +154,7 @@ msgid "Sequence"
 msgstr "Urutan"
 
 #. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/js/activity_fields.js:0
 #: model_terms:ir.ui.view,arch_db:ssi_web_workspace.mail_activity_view_search_workspace
-#, python-format
 msgid "Today"
 msgstr "Hari ini"
 
