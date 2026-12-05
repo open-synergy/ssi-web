@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/AGPL). -->
+<templates xml:space="preserve">
+    <t t-name="ssi_web_workspace.Workspace">
+        <div class="o_ssi_workspace">
+            <t t-if="widget.tiles.length">
+                <div class="o_ssi_workspace_tiles">
+                    <t t-foreach="widget.tiles" t-as="tile">
+                        <a
+                            class="o_ssi_workspace_tile"
+                            t-att-href="'#menu_id=' + tile.menu_id + '&amp;action=' + tile.action_id"
+                            t-att-data-menu-id="tile.menu_id"
+                            t-att-data-action-id="tile.action_id"
+                            t-att-data-root-menu-id="tile.root_menu_id"
+                        >
+                            <img
+                                t-if="tile.web_icon_data"
+                                class="o_ssi_workspace_icon"
+                                t-att-src="'data:image/png;base64,' + tile.web_icon_data"
+                                alt=""
+                            />
+                            <span
+                                t-else=""
+                                class="o_ssi_workspace_icon o_ssi_workspace_icon_placeholder fa fa-th-large"
+                            />
+                            <span class="o_ssi_workspace_name">
+                                <t t-esc="tile.name" />
+                            </span>
+                        </a>
+                    </t>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="o_ssi_workspace_empty text-muted">
+                    No menu has been assigned to your workspace yet.
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
