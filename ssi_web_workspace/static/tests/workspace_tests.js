@@ -393,7 +393,7 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
                 assert.strictEqual($root.find(".o_ssi_workspace_chip_today").length, 1);
                 assert.strictEqual(
                     $root.find(".o_ssi_workspace_chip_today").text(),
-                    "Today",
+                    "Due Today",
                     "today is written as a word"
                 );
                 assert.strictEqual(
@@ -410,5 +410,51 @@ odoo.define("ssi_web_workspace.workspace_tests", function (require) {
                 env.parent.destroy();
             }
         );
+
+        QUnit.test("the title sits on the first row, above the table", async function (
+            assert
+        ) {
+            assert.expect(4);
+            const env = await createWorkspace({
+                tiles: TILES,
+                records: [makeRecord(1)],
+                actions: [],
+                searches: [],
+            });
+            const $panel = env.workspace.$(".o_ssi_workspace_activities");
+            const $controller = $panel.find(".o_view_controller");
+            const $header = $panel.find(".o_ssi_workspace_activities_header");
+            const $search = $panel.find(".o_cp_top_right");
+            const $content = $panel.find(".o_content");
+
+            assert.strictEqual(
+                window.getComputedStyle($controller[0]).display,
+                "contents",
+                "the controller takes part in the grid of the panel"
+            );
+            assert.ok(
+                Math.abs(
+                    $header[0].getBoundingClientRect().top -
+                        $search[0].getBoundingClientRect().top
+                ) < 24,
+                "the title is on the row of the search box"
+            );
+            assert.ok(
+                $content[0].getBoundingClientRect().top >=
+                    $header[0].getBoundingClientRect().bottom,
+                "the table is below the title"
+            );
+
+            const $outside = $("<div class='o_view_controller'/>").appendTo(
+                "#qunit-fixture"
+            );
+            assert.strictEqual(
+                window.getComputedStyle($outside[0]).display,
+                "block",
+                "a controller outside the panel is left alone"
+            );
+            $outside.remove();
+            env.parent.destroy();
+        });
     });
 });

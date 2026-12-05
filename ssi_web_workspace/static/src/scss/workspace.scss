@@ -87,9 +87,9 @@ $o-ssi-workspace-mint-light: #f1f8f4 !default;
         // The header and the control panel share one grid: the title, the
         // badge and the search box on the first row, the filter buttons
         // and the pager on the second, the table on the third. The
-        // wrappers of the embedded list use "display: contents" so their
-        // children take part in the grid; the DOM of the control panel is
-        // owned by OWL and is never moved.
+        // wrappers of the embedded list, the view controller included, use
+        // "display: contents" so their children take part in the grid; the
+        // DOM of the control panel is owned by OWL and is never moved.
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         align-items: center;
@@ -102,6 +102,7 @@ $o-ssi-workspace-mint-light: #f1f8f4 !default;
         color: $o-ssi-workspace-green;
 
         .o_ssi_workspace_activity_view,
+        .o_view_controller,
         .o_list_view,
         .o_control_panel,
         .o_cp_top,
