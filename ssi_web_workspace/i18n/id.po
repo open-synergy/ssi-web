@@ -47,13 +47,6 @@ msgstr ""
 "Solusi: Ubah rekaman yang sudah ada, jangan membuat yang baru\n"
 
 #. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
-msgid "Activity Type"
-msgstr "Jenis Aktivitas"
-
-#. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__create_uid
 msgid "Created by"
 msgstr "Dibuat oleh"
@@ -67,20 +60,6 @@ msgstr "Dibuat pada"
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__display_name
 msgid "Display Name"
 msgstr "Nama Tampilan"
-
-#. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
-msgid "Document"
-msgstr "Dokumen"
-
-#. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
-msgid "Due Date"
-msgstr "Tenggat"
 
 #. module: ssi_web_workspace
 #: model:ir.model.fields,help:ssi_web_workspace.field_workspace_menu__group_ids
@@ -116,13 +95,6 @@ msgstr "Terakhir Diperbarui oleh"
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__write_date
 msgid "Last Updated on"
 msgstr "Terakhir Diperbarui pada"
-
-#. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
-msgid "Mark as Done"
-msgstr "Tandai selesai"
 
 #. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__menu_id
@@ -165,9 +137,7 @@ msgstr ""
 "Urutan ubin pada layar ruang kerja. Nilai yang lebih kecil tampil lebih dulu."
 
 #. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
+#: model_terms:ir.ui.view,arch_db:ssi_web_workspace.mail_activity_view_search_workspace
 msgid "Overdue"
 msgstr "Terlambat"
 
@@ -177,30 +147,12 @@ msgid "Sequence"
 msgstr "Urutan"
 
 #. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
-msgid "Status"
-msgstr "Status"
-
-#. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
-msgid "Summary"
-msgstr "Ringkasan"
-
-#. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
+#: model_terms:ir.ui.view,arch_db:ssi_web_workspace.mail_activity_view_search_workspace
 msgid "Today"
 msgstr "Hari ini"
 
 #. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
+#: model_terms:ir.ui.view,arch_db:ssi_web_workspace.mail_activity_view_search_workspace
 msgid "Upcoming"
 msgstr "Akan datang"
 
@@ -225,10 +177,3 @@ msgstr "Menu Ruang Kerja"
 #: model:ir.ui.menu,name:ssi_web_workspace.workspace_menu_menu
 msgid "Workspace Menus"
 msgstr "Menu Ruang Kerja"
-
-#. module: ssi_web_workspace
-#. openerp-web
-#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
-#, python-format
-msgid "You have no open activities."
-msgstr "Tidak ada aktivitas terbuka."
