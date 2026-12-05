@@ -42,87 +42,8 @@
     </t>
     <t t-name="ssi_web_workspace.WorkspaceActivities">
         <div class="o_ssi_workspace_activities">
-            <div class="o_ssi_workspace_activities_header">
-                <h4 class="o_ssi_workspace_activities_title">My Activities</h4>
-                <div class="btn-group btn-group-sm o_ssi_workspace_activity_filters">
-                    <t
-                        t-foreach="[['all', 'All'], ['overdue', 'Overdue'], ['today', 'Today'], ['planned', 'Upcoming']]"
-                        t-as="item"
-                    >
-                        <button
-                            type="button"
-                            t-attf-class="btn btn-secondary o_ssi_workspace_activity_filter #{widget.activityFilter === item[0] ? 'active' : ''}"
-                            t-att-data-filter="item[0]"
-                        >
-                            <t t-esc="item[1]" />
-                        </button>
-                    </t>
-                </div>
-            </div>
-            <t t-if="widget.activities.length">
-                <table
-                    class="table table-sm table-hover o_ssi_workspace_activity_table"
-                >
-                    <thead>
-                        <tr>
-                            <th>Activity Type</th>
-                            <th>Summary</th>
-                            <th>Document</th>
-                            <th>Due Date</th>
-                            <th>Status</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <t t-foreach="widget.activities" t-as="activity">
-                            <tr
-                                class="o_ssi_workspace_activity_row"
-                                t-att-data-res-model="activity.res_model"
-                                t-att-data-res-id="activity.res_id"
-                            >
-                                <td>
-                                    <t t-esc="activity.activity_type or ''" />
-                                </td>
-                                <td>
-                                    <t t-esc="activity.summary or ''" />
-                                </td>
-                                <td>
-                                    <t t-esc="activity.res_name" />
-                                </td>
-                                <td>
-                                    <t t-esc="activity.date_label" />
-                                </td>
-                                <td>
-                                    <span
-                                        t-if="activity.state === 'overdue'"
-                                        class="badge badge-danger"
-                                    >Overdue</span>
-                                    <span
-                                        t-elif="activity.state === 'today'"
-                                        class="badge badge-warning"
-                                    >Today</span>
-                                    <span
-                                        t-else=""
-                                        class="badge badge-success"
-                                    >Upcoming</span>
-                                </td>
-                                <td class="text-right">
-                                    <button
-                                        type="button"
-                                        class="btn btn-link btn-sm o_ssi_workspace_activity_done"
-                                        t-att-data-activity-id="activity.id"
-                                    >Mark as Done</button>
-                                </td>
-                            </tr>
-                        </t>
-                    </tbody>
-                </table>
-            </t>
-            <t t-else="">
-                <div class="o_ssi_workspace_activity_empty text-muted">
-                    You have no open activities.
-                </div>
-            </t>
+            <h4 class="o_ssi_workspace_activities_title">My Activities</h4>
+            <div class="o_ssi_workspace_activity_view" />
         </div>
     </t>
 </templates>

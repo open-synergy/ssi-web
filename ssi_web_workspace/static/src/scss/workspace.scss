@@ -84,24 +84,7 @@
         color: $o-main-text-color;
     }
 
-    .o_ssi_workspace_activities_header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        margin-bottom: 0.5rem;
-    }
-
     .o_ssi_workspace_activities_title {
-        margin: 0;
-    }
-
-    .o_ssi_workspace_activity_row {
-        cursor: pointer;
-    }
-
-    .o_ssi_workspace_activity_empty {
-        padding: 1rem 0;
-        text-align: center;
+        margin: 0 0 0.5rem;
     }
 }
