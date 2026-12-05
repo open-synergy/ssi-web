@@ -215,8 +215,7 @@ Solution: Edit the existing record instead of creating a new one
         activities = self.env["mail.activity"].search(
             domain, order="date_deadline asc, id asc"
         )
-        readable_ids = set(activities._filter_access_rules("read").ids)
-        activities = activities.filtered(lambda act: act.id in readable_ids)[:10]
+        activities = self._filter_readable_activities(activities)[:10]
         return [
             {
                 "id": activity.id,
@@ -230,6 +229,39 @@ Solution: Edit the existing record instead of creating a new one
             }
             for activity in activities
         ]
+
+    @api.model
+    def _filter_readable_activities(self, activities):
+        """Keep the activities whose related document the user can read.
+
+        The core access check of ``mail.activity`` asks for the WRITE
+        right on the document when the model has a ``_mail_post_access``
+        of ``write`` (the default), so a read-only user would lose every
+        activity. The screen only shows the activities, so the READ right
+        on the document is what is checked here. The order of
+        ``activities`` is kept.
+
+        :param activities: a ``mail.activity`` recordset
+        :return: the sub-list of ``activities`` as a ``mail.activity``
+            recordset, in the original order
+        """
+        res_ids_by_model = {}
+        for activity in activities.sudo():
+            if activity.res_model and activity.res_id:
+                res_ids_by_model.setdefault(activity.res_model, set()).add(
+                    activity.res_id
+                )
+        readable = set()
+        for model_name, res_ids in res_ids_by_model.items():
+            if model_name not in self.env:
+                continue
+            model = self.env[model_name]
+            if not model.check_access_rights("read", raise_exception=False):
+                continue
+            records = model.browse(sorted(res_ids)).exists()
+            for res_id in records._filter_access_rules("read").ids:
+                readable.add((model_name, res_id))
+        return activities.filtered(lambda act: (act.res_model, act.res_id) in readable)
 
     @api.model
     def _get_menu_path_ids(self, menu):
