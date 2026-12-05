@@ -111,7 +111,7 @@ odoo.define("ssi_web_workspace.activity_fields", function (require) {
                     .addClass("o_ssi_workspace_chip")
                     .addClass("o_ssi_workspace_chip_" + state)
                     .attr("title", formatted)
-                    .text(state === "today" ? _t("Today") : formatted)
+                    .text(state === "today" ? _t("Due Today") : formatted)
             );
         },
     });
