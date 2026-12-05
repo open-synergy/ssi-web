@@ -16,6 +16,7 @@
     "application": False,
     "auto_install": False,
     "depends": [
+        "mail",
         "web",
         "web_tour",
     ],

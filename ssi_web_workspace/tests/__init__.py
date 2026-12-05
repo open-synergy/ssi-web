@@ -5,3 +5,5 @@
 from . import test_workspace_menu
 from . import test_workspace_tiles
 from . import test_ui_workspace_menu
+from . import test_workspace_activities
+from . import test_workspace_activities_js

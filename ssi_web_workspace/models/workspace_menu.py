@@ -185,6 +185,53 @@ Solution: Edit the existing record instead of creating a new one
         return result
 
     @api.model
+    def get_workspace_activities(self, state_filter="all"):
+        """Return the open activities of the current user for the screen.
+
+        Only activities assigned to the current user are taken. "Today"
+        is computed in the time zone of the user, the same basis the core
+        uses for the ``state`` of an activity, because ``state`` is not
+        stored and cannot be searched. Activities whose related document
+        the user cannot read are dropped instead of failing the screen.
+        At most ten activities are returned, the nearest deadline first.
+
+        :param state_filter: one of ``all``, ``overdue``, ``today`` or
+            ``planned``
+        :raises ValueError: when ``state_filter`` is not a known key
+        :return: list of dicts with the keys ``id``, ``activity_type``,
+            ``summary``, ``res_name``, ``res_model``, ``res_id``,
+            ``date_deadline`` (``YYYY-MM-DD``) and ``state``
+        """
+        if state_filter not in ("all", "overdue", "today", "planned"):
+            raise ValueError("Unknown activity filter: %s" % state_filter)
+        today = fields.Date.context_today(self.with_context(tz=self.env.user.tz))
+        domain = [("user_id", "=", self.env.uid)]
+        if state_filter == "overdue":
+            domain.append(("date_deadline", "<", today))
+        elif state_filter == "today":
+            domain.append(("date_deadline", "=", today))
+        elif state_filter == "planned":
+            domain.append(("date_deadline", ">", today))
+        activities = self.env["mail.activity"].search(
+            domain, order="date_deadline asc, id asc"
+        )
+        readable_ids = set(activities._filter_access_rules("read").ids)
+        activities = activities.filtered(lambda act: act.id in readable_ids)[:10]
+        return [
+            {
+                "id": activity.id,
+                "activity_type": activity.activity_type_id.name or False,
+                "summary": activity.summary or False,
+                "res_name": activity.res_name,
+                "res_model": activity.res_model,
+                "res_id": activity.res_id,
+                "date_deadline": fields.Date.to_string(activity.date_deadline),
+                "state": activity.state,
+            }
+            for activity in activities
+        ]
+
+    @api.model
     def _get_menu_path_ids(self, menu):
         """Return the ids of a menu and of its ancestors, root first.
 
