@@ -39,7 +39,7 @@ addon | version | maintainers | summary
 [ssi_web_widget_rjsf](ssi_web_widget_rjsf/) | 14.0.1.1.0 |  | Field widget to edit JSON fields using React JSON Schema Form (RJSF)
 [ssi_web_widget_whatsapp](ssi_web_widget_whatsapp/) | 14.0.1.1.0 |  | Widget WhatsApp Message Button
 [ssi_web_widget_x2m_excel_download](ssi_web_widget_x2m_excel_download/) | 14.0.1.1.0 |  | Widget X2Many Excel Download
-[ssi_web_workspace](ssi_web_workspace/) | 14.0.1.2.1 |  | My Workspace: a tile screen of the menus assigned to a user
+[ssi_web_workspace](ssi_web_workspace/) | 14.0.1.3.0 |  | My Workspace: a tile screen of the menus assigned to a user
 [ssi_web_workspace_muk_theme](ssi_web_workspace_muk_theme/) | 14.0.1.0.2 |  | Apply the MuK theme background and colors to My Workspace
 [ssi_web_x2m_search](ssi_web_x2m_search/) | 14.0.1.1.0 |  | Web X2Many Search
 
