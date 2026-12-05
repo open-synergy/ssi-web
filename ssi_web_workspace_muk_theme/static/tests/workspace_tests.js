@@ -18,7 +18,7 @@ odoo.define("ssi_web_workspace_muk_theme.workspace_tests", function (require) {
 
     /**
      * Build the My Workspace screen with a single mocked tile, an empty
-     * activity list and an empty ``mail.activity`` model with its list
+     * activity list view and an empty ``mail.activity`` model with its list
      * and search views, so an embedded activity list can load.
      *
      * @returns {Promise} resolved with an object holding the parent and
@@ -59,9 +59,6 @@ odoo.define("ssi_web_workspace_muk_theme.workspace_tests", function (require) {
             mockRPC: function (route, args) {
                 if (args.method === "get_workspace_tiles") {
                     return Promise.resolve(TILES);
-                }
-                if (args.method === "get_workspace_activities") {
-                    return Promise.resolve([]);
                 }
                 return this._super.apply(this, arguments);
             },
