@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 OpenSynergy Indonesia
+     Copyright 2026 PT. Simetri Sinergi Indonesia
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/AGPL). -->
+<odoo>
+    <record id="action_workspace" model="ir.actions.client">
+        <field name="name">My Workspace</field>
+        <field name="tag">ssi_web_workspace.workspace</field>
+    </record>
+    <!-- sequence 0 puts it before Discuss (sequence 1), so it becomes the
+         first root menu and the landing page of users without a home action -->
+    <menuitem
+        id="menu_workspace_root"
+        name="My Workspace"
+        action="action_workspace"
+        sequence="0"
+        groups="base.group_user"
+        web_icon="ssi_web_workspace,static/description/icon.png"
+    />
+</odoo>

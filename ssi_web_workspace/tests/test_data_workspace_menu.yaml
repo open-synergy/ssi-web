@@ -1,0 +1,153 @@
+options:
+  auto_refresh: true
+
+scenarios:
+  - name: "workspace_menu - An assignment keeps its menu, users and groups"
+    steps:
+      - step: "Resolve a menu that opens an action"
+        action: "ref"
+        xml_id: "base.menu_action_res_users"
+        save_as: "menu_users"
+      - step: "Resolve the user and the group of the assignment"
+        action: "ref"
+        xml_id: "base.user_admin"
+        save_as: "admin"
+      - step: "Resolve the group of the assignment"
+        action: "ref"
+        xml_id: "base.group_system"
+        save_as: "group_system"
+      - step: "Create the assignment"
+        action: "create"
+        model: "workspace_menu"
+        save_as: "assignment"
+        values:
+          menu_id: "REC: menu_users.id"
+          user_ids: [[6, 0, ["REC: admin.id"]]]
+          group_ids: [[6, 0, ["REC: group_system.id"]]]
+      - step: "Assert the fields and the default sequence"
+        action: "assert"
+        target: "assignment"
+        asserts:
+          menu_id:
+            type: "m2o"
+            expected: "REC: menu_users"
+          user_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: admin"
+          group_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: group_system"
+          sequence:
+            type: "value"
+            expected: 10
+
+  - name: "workspace_menu - A menu without action is rejected"
+    steps:
+      - step: "Resolve a folder menu that opens no action"
+        action: "ref"
+        xml_id: "base.menu_users"
+        save_as: "menu_folder"
+      - step: "Assigning the folder menu must fail"
+        action: "create"
+        model: "workspace_menu"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "does not open an action"
+        values:
+          menu_id: "REC: menu_folder.id"
+
+  - name: "workspace_menu - A menu can be assigned only once"
+    steps:
+      - step: "Resolve a menu that opens an action"
+        action: "ref"
+        xml_id: "base.menu_action_res_company_form"
+        save_as: "menu_company"
+      - step: "Create the first assignment of the menu"
+        action: "create"
+        model: "workspace_menu"
+        save_as: "first_assignment"
+        values:
+          menu_id: "REC: menu_company.id"
+      - step: "A second assignment of the same menu must fail"
+        action: "create"
+        model: "workspace_menu"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "already assigned"
+        values:
+          menu_id: "REC: menu_company.id"
+
+  - name: "workspace_menu - The workspace menu data is declared"
+    steps:
+      - step: "Resolve the workspace client action"
+        action: "ref"
+        xml_id: "ssi_web_workspace.action_workspace"
+        save_as: "workspace_action"
+      - step: "Resolve the workspace root menu"
+        action: "ref"
+        xml_id: "ssi_web_workspace.menu_workspace_root"
+        save_as: "workspace_root"
+      - step: "Assert the client action tag"
+        action: "assert"
+        target: "workspace_action"
+        asserts:
+          tag:
+            type: "value"
+            expected: "ssi_web_workspace.workspace"
+      - step: "Assert the root menu is the first menu and has no parent"
+        action: "assert"
+        target: "workspace_root"
+        asserts:
+          sequence:
+            type: "value"
+            expected: 0
+          parent_id:
+            type: "value"
+            operator: "is_falsy"
+
+  - name: "workspace_menu - A regular user cannot change assignments"
+    steps:
+      - step: "Resolve a menu that opens an action"
+        action: "ref"
+        xml_id: "base.menu_action_res_groups"
+        save_as: "menu_groups"
+      - step: "Create an internal user without administration rights"
+        action: "create"
+        model: "res.users"
+        save_as: "regular_user"
+        values:
+          name: "Workspace Regular User"
+          login: "workspace_regular_user"
+          groups_id: [[6, 0, ["REF: base.group_user"]]]
+      - step: "Create an assignment as the administrator"
+        action: "create"
+        model: "workspace_menu"
+        save_as: "assignment"
+        values:
+          menu_id: "REC: menu_groups.id"
+      - step: "Creating as a regular user must fail"
+        action: "create"
+        model: "workspace_menu"
+        as_user: "regular_user"
+        expect_error:
+          type: "AccessError"
+        values:
+          menu_id: "REC: menu_groups.id"
+      - step: "Writing as a regular user must fail"
+        action: "write"
+        target: "assignment"
+        as_user: "regular_user"
+        expect_error:
+          type: "AccessError"
+        values:
+          sequence: 99
+      - step: "Deleting as a regular user must fail"
+        action: "unlink"
+        target: "assignment"
+        as_user: "regular_user"
+        expect_error:
+          type: "AccessError"
