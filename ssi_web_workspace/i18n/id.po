@@ -47,6 +47,13 @@ msgstr ""
 "Solusi: Ubah rekaman yang sudah ada, jangan membuat yang baru\n"
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Activity Type"
+msgstr "Jenis Aktivitas"
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__create_uid
 msgid "Created by"
 msgstr "Dibuat oleh"
@@ -62,11 +69,27 @@ msgid "Display Name"
 msgstr "Nama Tampilan"
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Document"
+msgstr "Dokumen"
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Due Date"
+msgstr "Tenggat"
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,help:ssi_web_workspace.field_workspace_menu__group_ids
 msgid ""
 "Every member of these groups gets this menu as a tile in their workspace, in "
 "addition to the users listed above."
-msgstr "Setiap anggota grup ini mendapatkan menu ini sebagai ubin di ruang kerjanya, selain pengguna yang tercantum di atas."
+msgstr ""
+"Setiap anggota grup ini mendapatkan menu ini sebagai ubin di ruang kerjanya, "
+"selain pengguna yang tercantum di atas."
 
 #. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__group_ids
@@ -95,6 +118,13 @@ msgid "Last Updated on"
 msgstr "Terakhir Diperbarui pada"
 
 #. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Mark as Done"
+msgstr "Tandai selesai"
+
+#. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__menu_id
 msgid "Menu"
 msgstr "Menu"
@@ -104,7 +134,16 @@ msgstr "Menu"
 msgid ""
 "Menu shown as a tile. Only menus that open an action can be assigned, "
 "because the tile opens that action."
-msgstr "Menu yang ditampilkan sebagai ubin. Hanya menu yang membuka sebuah aksi yang dapat ditetapkan, karena ubin membuka aksi tersebut."
+msgstr ""
+"Menu yang ditampilkan sebagai ubin. Hanya menu yang membuka sebuah aksi yang "
+"dapat ditetapkan, karena ubin membuka aksi tersebut."
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "My Activities"
+msgstr "Aktivitas Saya"
 
 #. module: ssi_web_workspace
 #: model:ir.actions.client,name:ssi_web_workspace.action_workspace
@@ -122,12 +161,48 @@ msgstr "Belum ada menu yang ditetapkan ke ruang kerja Anda."
 #. module: ssi_web_workspace
 #: model:ir.model.fields,help:ssi_web_workspace.field_workspace_menu__sequence
 msgid "Order of the tile on the workspace screen. Lower values come first."
-msgstr "Urutan ubin pada layar ruang kerja. Nilai yang lebih kecil tampil lebih dulu."
+msgstr ""
+"Urutan ubin pada layar ruang kerja. Nilai yang lebih kecil tampil lebih dulu."
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Overdue"
+msgstr "Terlambat"
 
 #. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__sequence
 msgid "Sequence"
 msgstr "Urutan"
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Status"
+msgstr "Status"
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Summary"
+msgstr "Ringkasan"
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Today"
+msgstr "Hari ini"
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "Upcoming"
+msgstr "Akan datang"
 
 #. module: ssi_web_workspace
 #: model:ir.model.fields,field_description:ssi_web_workspace.field_workspace_menu__user_ids
@@ -150,3 +225,10 @@ msgstr "Menu Ruang Kerja"
 #: model:ir.ui.menu,name:ssi_web_workspace.workspace_menu_menu
 msgid "Workspace Menus"
 msgstr "Menu Ruang Kerja"
+
+#. module: ssi_web_workspace
+#. openerp-web
+#: code:addons/ssi_web_workspace/static/src/xml/workspace.xml:0
+#, python-format
+msgid "You have no open activities."
+msgstr "Tidak ada aktivitas terbuka."
