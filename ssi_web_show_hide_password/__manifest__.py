@@ -4,7 +4,7 @@
 {
     "name": "Web Show Hide Password",
     "category": "Web",
-    "version": "14.0.1.0.0",
+    "version": "14.0.1.0.1",
     "website": "https://simetri-sinergi.id",
     "author": "PT. Simetri Sinergi Indonesia, OpenSynergy Indonesia",
     "contributors": [
