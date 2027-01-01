@@ -14,6 +14,18 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_web_chatwoot
+#: code:addons/ssi_web_chatwoot/models/chatwoot_configuration.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Activate Chatwoot configuration\n"
+"Database ID: %s\n"
+"Problem: Another active Chatwoot configuration already exists for the\n"
+"same company\n"
+"Solution: Deactivate the other configuration before activating this one\n"
+msgstr ""
+
+#. module: ssi_web_chatwoot
 #: model:ir.model.fields,field_description:ssi_web_chatwoot.field_chatwoot_configuration__message_needaction
 msgid "Action Needed"
 msgstr ""
