@@ -24,6 +24,17 @@ To install this module, you need to:
 6.  Install the module
 
 
+Work Instruction
+================
+
+Chatwoot Configuration
+----------------------
+
+* `Create Chatwoot Configuration <docs/chatwoot_configuration/01-create.html>`_
+* `Edit Chatwoot Configuration <docs/chatwoot_configuration/02-edit.html>`_
+* `Delete Chatwoot Configuration <docs/chatwoot_configuration/03-delete.html>`_
+
+
 Bug Tracker
 ===========
 
