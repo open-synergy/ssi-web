@@ -43,6 +43,16 @@ class IrUiView(models.Model):
     )
 
     def _postprocess_tag_ssi_gantt(self, node, name_manager, node_info):
+        """Postprocess the ssi_gantt root tag of a view architecture.
+
+        Register every model field named by the arch attributes, validate the
+        arch when the view is being checked, and rewrite form_view_id into a
+        database id. The view is always marked as not editable.
+
+        :param node: ssi_gantt element of the view architecture
+        :param name_manager: collector of the fields used by the view
+        :param node_info: dict of postprocessing flags, updated in place
+        """
         for attribute in FIELD_ATTRIBUTES:
             value = node.get(attribute)
             if value:
@@ -64,6 +74,14 @@ class IrUiView(models.Model):
         node_info["editable"] = False
 
     def _validate_ssi_gantt_dates(self, node):
+        """Check that the ssi_gantt tag declares the date attributes.
+
+        The date_start attribute is mandatory, together with at least one of
+        date_stop or date_delay.
+
+        :param node: ssi_gantt element of the view architecture
+        :raises ValueError: if a required attribute is missing
+        """
         if not node.get("date_start"):
             error_message = _(
                 """
@@ -97,6 +115,16 @@ Solution: Add either date_stop or date_delay to the ssi_gantt tag
         return self.env.ref(value, raise_if_not_found=False) or self.browse()
 
     def _validate_ssi_gantt_form_view(self, node, model):
+        """Check the form_view_id attribute of the ssi_gantt tag.
+
+        Nothing is checked when the attribute is not set. Otherwise the popup
+        must be enabled, and the value must point to a form view of the model
+        displayed by the gantt view.
+
+        :param node: ssi_gantt element of the view architecture
+        :param model: model of the view being validated
+        :raises ValueError: if the attribute is not usable
+        """
         value = node.get("form_view_id")
         if not value:
             return
