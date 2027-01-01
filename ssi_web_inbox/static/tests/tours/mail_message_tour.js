@@ -7,11 +7,12 @@ odoo.define("ssi_web_inbox.mail_message_tour", function (require) {
     const row = ".o_InboxAction .o_InboxMessageRow:contains(Inbox tour message)";
 
     // IK: docs/mail_message/01-read-inbox.md
+    // No "url" option on purpose: in 14.0 it reloads the page to that address
+    // and drops the "#action=..." hash opened by start_tour().
     tour.register(
         "ssi_web_inbox_mail_message_read_inbox",
         {
             test: true,
-            url: "/web",
         },
         [
             // Flow 1 - Open the Discuss menu. The tour starts on another
