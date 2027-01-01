@@ -18,7 +18,7 @@ Available addons
 ----------------
 addon | version | maintainers | summary
 --- | --- | --- | ---
-[ssi_web_chatwoot](ssi_web_chatwoot/) | 14.0.1.0.1 |  | SSI Web Chatwoot
+[ssi_web_chatwoot](ssi_web_chatwoot/) | 14.0.1.0.2 |  | SSI Web Chatwoot
 [ssi_web_clear_all_filter](ssi_web_clear_all_filter/) | 14.0.1.1.1 |  | Web Clear All Filter
 [ssi_web_edit_attachment_name](ssi_web_edit_attachment_name/) | 14.0.1.1.1 |  | Web Edit Attachment Name
 [ssi_web_gantt](ssi_web_gantt/) | 14.0.2.0.1 |  | Web Gantt
