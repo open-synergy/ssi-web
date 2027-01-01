@@ -1,0 +1,2 @@
+unit-test setiap-class-test-turunan-yamltransactioncase|tests/test_auth_signup_login_http.py TestAuthSignupLoginHttp memakai HttpCase -- P7/L-19: HTTP route test needs HttpCase
+module kondisi-dinamis-lewat-attrs-ekspresi-langsung-baru-sah-di-17|views/webclient_templates.xml required='required' -- HTML input attribute in frontend QWeb template, not a backend view modifier
