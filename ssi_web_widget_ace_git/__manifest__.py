@@ -16,6 +16,9 @@
     "data": [
         "views/assets.xml",
     ],
+    "qweb": [
+        "static/src/xml/ace_git_templates.xml",
+    ],
     "demo": [],
     "external_dependencies": {
         "python": ["requests"],
