@@ -1,0 +1,1 @@
+unit-test setiap-class-test-turunan-yamltransactioncase|tests/test_ssi_web_widget_ace_git_js.py TestSsiWebWidgetAceGitJs memakai HttpCase -- The debug-mode asset load check must be an HttpCase: browser_js needs the HTTP server and a headless browser, which the YAML runner base class cannot provide (P7, L-19).
