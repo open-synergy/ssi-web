@@ -158,6 +158,27 @@ odoo.define("ssi_web_inbox.InboxMessageRow", function (require) {
                 : this.env._t("Mark as read");
         }
 
+        /**
+         * Tell whether the row is partially visible in the message list.
+         *
+         * `mail.MessageList` treats every ref carrying a `message` as a core
+         * `Message` component and calls this method on the most recent one
+         * after each update, so the row has to offer it as well.
+         *
+         * @returns {Boolean}
+         */
+        isPartiallyVisible() {
+            if (!this.el || !this.el.parentNode) {
+                return false;
+            }
+            const elRect = this.el.getBoundingClientRect();
+            const parentRect = this.el.parentNode.getBoundingClientRect();
+            // Intersection with the same 5px offset as the core message.
+            return (
+                elRect.top < parentRect.bottom + 5 && parentRect.top < elRect.bottom + 5
+            );
+        }
+
         // ----------------------------------------------------------------
         // Handlers
         // ----------------------------------------------------------------
