@@ -16,4 +16,16 @@
             />
         </xpath>
     </template>
+    <template
+        id="assets_tests"
+        name="ssi_web_chatwoot assets tests"
+        inherit_id="web.assets_tests"
+    >
+        <xpath expr="." position="inside">
+            <script
+                type="text/javascript"
+                src="/ssi_web_chatwoot/static/tests/tours/chatwoot_configuration_tour.js"
+            />
+        </xpath>
+    </template>
 </odoo>

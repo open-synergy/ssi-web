@@ -84,3 +84,30 @@ scenarios:
           - ["name", "=", "Deletable Configuration"]
         save_as: "result"
         expect_count: 0
+
+  - name: "Reject a second active Chatwoot Configuration"
+    steps:
+      - step: "Create the first active configuration"
+        action: "create"
+        model: "chatwoot_configuration"
+        save_as: "first"
+        values:
+          name: "First Configuration"
+          code: "/"
+          base_url: "https://chat.example.com"
+          website_token: "first-website-token"
+          active: true
+          company_id: "REC: company.id"
+      - step: "Reject the second active configuration"
+        action: "create"
+        model: "chatwoot_configuration"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Another active Chatwoot configuration"
+        values:
+          name: "Second Configuration"
+          code: "/"
+          base_url: "https://chat.example.com"
+          website_token: "second-website-token"
+          active: true
+          company_id: "REC: company.id"

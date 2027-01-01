@@ -16,6 +16,7 @@
         "web",
         "mail",
         "ssi_master_data_mixin",
+        "web_tour",
     ],
     "data": [
         "security/res_groups/chatwoot_configuration.xml",

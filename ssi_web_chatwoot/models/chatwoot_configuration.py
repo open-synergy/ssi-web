@@ -89,20 +89,34 @@ class ChatwootConfiguration(models.Model):
 
     @api.constrains("active", "company_id")
     def _check_single_active_configuration(self):
+        """Reject a second active configuration in the same company.
+
+        :raises ValidationError: If another configuration of the same
+            company is already active.
+        """
         for configuration in self.sudo():
             if not configuration._check_single_active_configuration_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Activate Chatwoot configuration
 Database ID: %s
 Problem: Another active Chatwoot configuration already exists for the
 same company
 Solution: Deactivate the other configuration before activating this one
-""" % (
-                    configuration.id,
+"""
+                    )
+                    % (configuration.id,)
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _check_single_active_configuration_condition(self):
+        """Tell whether this record respects the single active rule.
+
+        :return: ``True`` if the record is inactive or no other active
+            configuration exists for its company.
+        :rtype: bool
+        """
         self.ensure_one()
         if not self.active:
             return True
@@ -168,6 +182,13 @@ Solution: Deactivate the other configuration before activating this one
         }
 
     def _check_widget_visible_for_user(self, user):
+        """Tell whether the widget is visible for the given user.
+
+        :param user: ``res.users`` record to check.
+        :return: ``True`` if no group is set or the user belongs to one of
+            the allowed groups.
+        :rtype: bool
+        """
         self.ensure_one()
         if not self.group_ids:
             return True
