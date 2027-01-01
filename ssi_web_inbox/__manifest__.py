@@ -17,6 +17,7 @@
     "depends": [
         "web",
         "mail",
+        "web_tour",
     ],
     "data": [
         "views/assets.xml",

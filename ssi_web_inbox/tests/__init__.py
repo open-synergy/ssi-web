@@ -4,3 +4,4 @@
 
 from . import test_ssi_web_inbox
 from . import test_ssi_web_inbox_action
+from . import test_ui_mail_message

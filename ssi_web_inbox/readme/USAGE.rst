@@ -74,3 +74,11 @@ the control panel, the search bar and the mailbox selection are inherited
 untouched; only the rendering of the message list is replaced, and only when
 the list is shown inside Discuss — the chatter of a form view and the chat
 windows keep the standard conversation rendering.
+
+Work Instruction
+~~~~~~~~~~~~~~~~
+
+Inbox Message
+^^^^^^^^^^^^^
+
+* `Read Inbox Messages <docs/mail_message/01-read-inbox.html>`_

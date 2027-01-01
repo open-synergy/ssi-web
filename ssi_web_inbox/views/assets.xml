@@ -32,4 +32,16 @@
             />
         </xpath>
     </template>
+    <template
+        id="assets_tests"
+        name="ssi_web_inbox assets tests"
+        inherit_id="web.assets_tests"
+    >
+        <xpath expr="." position="inside">
+            <script
+                type="text/javascript"
+                src="/ssi_web_inbox/static/tests/tours/mail_message_tour.js"
+            />
+        </xpath>
+    </template>
 </odoo>
