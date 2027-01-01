@@ -9,5 +9,8 @@ from odoo.tests import tagged
 
 @tagged("post_install", "-at_install")
 class TestSsiWebEditAttachmentName(YamlTransactionCase):
+    """Cover the installation of ``ssi_web_edit_attachment_name``."""
+
     def test_ssi_web_edit_attachment_name(self):
+        """Run the scenario checking that the module is installed."""
         self.run_yaml_scenario("test_data_ssi_web_edit_attachment_name.yaml")
