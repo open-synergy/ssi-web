@@ -87,25 +87,29 @@ class Base(models.AbstractModel):
         """
         field = self._fields.get(parent_field)
         if field is None:
-            error_message = _(
-                """
+            error_message = (
+                _(
+                    """
 Context: Search a hierarchy view with a filter
 Database ID: %s
 Problem: Field %s does not exist on model %s
 Solution: Set parent_field of the hierarchy tag to an existing field
 """
+                )
                 % (self.id, parent_field, self._name)
             )
             raise UserError(error_message)
 
         if field.type != "many2one" or field.comodel_name != self._name:
-            error_message = _(
-                """
+            error_message = (
+                _(
+                    """
 Context: Search a hierarchy view with a filter
 Database ID: %s
 Problem: Field %s is not a many2one field of model %s
 Solution: Set parent_field to a many2one field pointing to %s
 """
+                )
                 % (self.id, parent_field, self._name, self._name)
             )
             raise UserError(error_message)
@@ -152,13 +156,15 @@ Solution: Set parent_field to a many2one field pointing to %s
         :param parent_field: name of the ``many2one`` being walked
         :raises UserError: always
         """
-        error_message = _(
-            """
+        error_message = (
+            _(
+                """
 Context: Resolve the parent chain of a hierarchy view search
 Database ID: %s
 Problem: Field %s of model %s is nested deeper than %s levels
 Solution: Break the parent loop in the data of model %s
 """
+            )
             % (
                 self.id,
                 parent_field,
@@ -341,13 +347,15 @@ Solution: Break the parent loop in the data of model %s
         :param currency_field: name that field points its currency at
         :raises UserError: always
         """
-        error_message = _(
-            """
+        error_message = (
+            _(
+                """
 Context: Aggregate a hierarchy view column
 Database ID: %s
 Problem: Field %s of model %s reads its currency from %s, which does not exist
 Solution: Point currency_field of field %s to a field of model %s
 """
+            )
             % (
                 self.id,
                 field_name,
@@ -435,25 +443,29 @@ Solution: Point currency_field of field %s to a field of model %s
         for field_name in field_names:
             field = self._fields.get(field_name)
             if field is None:
-                error_message = _(
-                    """
+                error_message = (
+                    _(
+                        """
 Context: Aggregate a hierarchy view column
 Database ID: %s
 Problem: Field %s does not exist on model %s
 Solution: Set sum on a field that exists on model %s
 """
+                    )
                     % (self.id, field_name, self._name, self._name)
                 )
                 raise UserError(error_message)
 
             if field.type not in HIERARCHY_AGGREGATABLE_TYPES:
-                error_message = _(
-                    """
+                error_message = (
+                    _(
+                        """
 Context: Aggregate a hierarchy view column
 Database ID: %s
 Problem: Field %s of model %s is not a numeric field
 Solution: Set sum on a field of type %s
 """
+                    )
                     % (
                         self.id,
                         field_name,
@@ -464,13 +476,15 @@ Solution: Set sum on a field of type %s
                 raise UserError(error_message)
 
             if not field.store:
-                error_message = _(
-                    """
+                error_message = (
+                    _(
+                        """
 Context: Aggregate a hierarchy view column
 Database ID: %s
 Problem: Field %s of model %s is not stored
 Solution: Set sum on a stored field, a total is queried server side
 """
+                    )
                     % (self.id, field_name, self._name)
                 )
                 raise UserError(error_message)
@@ -486,13 +500,15 @@ Solution: Set sum on a stored field, a total is queried server side
         if parent_field or child_field:
             return
 
-        error_message = _(
-            """
+        error_message = (
+            _(
+                """
 Context: Aggregate a hierarchy view column
 Database ID: %s
 Problem: Neither parent_field nor child_field was given for model %s
 Solution: Add parent_field, child_field, or both to the hierarchy tag
 """
+            )
             % (self.id, self._name)
         )
         raise UserError(error_message)
@@ -617,13 +633,15 @@ Solution: Add parent_field, child_field, or both to the hierarchy tag
 
         :raises UserError: always
         """
-        error_message = _(
-            """
+        error_message = (
+            _(
+                """
 Context: Aggregate a hierarchy view column
 Database ID: %s
 Problem: Model %s is nested deeper than %s levels
 Solution: Break the parent loop in the data of model %s
 """
+            )
             % (self.id, self._name, HIERARCHY_MAX_DEPTH, self._name)
         )
         raise UserError(error_message)
